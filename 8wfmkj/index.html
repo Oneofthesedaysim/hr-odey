@@ -19,8 +19,8 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Эйчародей">
 <script>try{const q=new URLSearchParams(location.search),me=q.get('me');if(me){me==='1'?localStorage.setItem('taro-me','1'):localStorage.removeItem('taro-me');q.delete('me');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}window.taroMe=localStorage.getItem('taro-me')==='1'}catch{}</script>
-<script defer id="umami" src="https://cloud.umami.is/script.js" data-website-id="d879dfbc-d433-439b-9960-69f860520cb7" data-domains="hr-odey.com"></script>
-<script>if(window.taroMe)document.getElementById('umami').dataset.autoTrack='false'</script>
+<script defer id="counter" src="https://cloud.umami.is/script.js" data-website-id="d879dfbc-d433-439b-9960-69f860520cb7" data-domains="hr-odey.com"></script>
+<script>if(window.taroMe)document.getElementById('counter').dataset.autoTrack='false'</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <meta name="color-scheme" content="light dark">
@@ -256,11 +256,11 @@ const SITE='https://hr-odey.com/'; // здесь у каждого раскла�
 // заходы и игра не считаются, в Umami уходит только сама оценка: taro-rate, «код расклада оценка» одним полем.
 const ME=!!window.taroMe,late=[];
 function track(event,data){
-  if(ME||!document.getElementById('umami'))return;
+  if(ME||!document.getElementById('counter'))return;
   if(!window.umami){late.push([event,data]);return}
   try{umami.track('taro-'+event,data)}catch{}
 }
-document.getElementById('umami')?.addEventListener('load',()=>{late.splice(0).forEach(e=>track(...e));if(ME)sendMine()});
+document.getElementById('counter')?.addEventListener('load',()=>{late.splice(0).forEach(e=>track(...e));if(ME)sendMine()});
 let opened=-1,played=0; // открыто карт в незаконченном раскладе (-1: расклада нет) и сколько раскладов досмотрели за заход
 function left(){if(opened>=0)track('left',{cards:opened});opened=-1}
 addEventListener('pagehide',left);
