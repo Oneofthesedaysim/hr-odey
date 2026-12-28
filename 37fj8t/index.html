@@ -67,14 +67,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 main:has(.name) #home{display:none}
 #by{display:flex;align-items:center;height:28px;padding:0 12px;font-size:14px;color:inherit;text-decoration:none;white-space:nowrap;opacity:.75}
 #by:hover{opacity:1;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
-/* Солнце и луна рядом: знак текущей темы закрашен, второй только контуром. Нажимается вся полоса, не только рисунок. */
+/* Солнце и луна рядом: знак текущей темы жёлтый (ночью без светлой обводки, как на картах), второй только контуром. Нажимается вся полоса, не только рисунок. */
 #theme{display:flex;align-items:center;gap:14px;padding:0 20px}
 #theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
-:root:not(.night) .sun .on,.night .moon .on{fill:currentColor}
+:root:not(.night) .sun .on,.night .moon .on{fill:var(--sun)}.night .moon .on{stroke:var(--sun)}
 #theme:active svg{transform:scale(.86)}
 @media(hover:hover){#theme:hover .sun{transform:rotate(45deg) scale(1.1)}#theme:hover .moon{transform:rotate(-16deg) scale(1.1)}}
 #ask{margin-top:calc(var(--air) + var(--s))}
 #menu{width:100%;display:flex;flex-direction:column;align-items:center}
+/* Глаз с рубашки над названием: смотрит за мышкой и пальцем, сам изредка моргает и косится на вопросы. */
+#eye{display:block;width:clamp(64px,12.5vh,112px);height:auto;margin:0 0 10px;fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#eye:has(~h1:not(.name)){display:none}
+#eye .sun{fill:var(--sun)}#eye .white{fill:#fbfaf6}#eye .pup{fill:var(--ink);stroke:none;transform:translate(var(--px,0),var(--py,0));transition:transform .16s ease-out}
+#eye.idle .pup{transition-duration:.45s}
+.night #eye .sun,.night #eye .white{stroke:var(--paper)}.night #eye .white{fill:var(--ink)}.night #eye .pup{fill:var(--paper)}
+#eye.shut .lid{animation:blink .3s ease-in-out}
 /* Просветы между буквами на старте растут сверху вниз: дескриптор, название, слоган, вопросы. Мерить gaps.js. */
 #kind{margin:0 0 8px;font-size:var(--t4);line-height:1.25}
 #kind:has(+h1:not(.name)){display:none}
@@ -158,10 +165,13 @@ a#home{display:flex;align-items:center;height:44px;color:inherit;text-decoration
 .v[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .v[aria-pressed=true]~.v,.v:has(~.v[aria-pressed=true]){opacity:.45}
 @media(min-width:700px) and (max-height:760px){:root{--t2:28px;--t3:20px}}
+/* Невысокое окно: старт сжимается весь, порядок просветов тот же, вопросы видны без прокрутки. */
+@media(max-height:662px){#eye{width:58px}#tag{margin-top:24px}#ask{margin-top:26px}#ask .b{min-height:48px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
 <main>
 <div id="stage">
+<svg id="eye" viewBox="-48 -48 96 96" aria-hidden="true"><path class="ray" d="M39.0 0.0L47.0 0.0M37.7 10.1L41.5 11.1M33.8 19.5L40.7 23.5M27.6 27.6L30.4 30.4M19.5 33.8L23.5 40.7M10.1 37.7L11.1 41.5M0.0 39.0L0.0 47.0M-10.1 37.7L-11.1 41.5M-19.5 33.8L-23.5 40.7M-27.6 27.6L-30.4 30.4M-33.8 19.5L-40.7 23.5M-37.7 10.1L-41.5 11.1M-39.0 0.0L-47.0 0.0M-37.7 -10.1L-41.5 -11.1M-33.8 -19.5L-40.7 -23.5M-27.6 -27.6L-30.4 -30.4M-19.5 -33.8L-23.5 -40.7M-10.1 -37.7L-11.1 -41.5M-0.0 -39.0L-0.0 -47.0M10.1 -37.7L11.1 -41.5M19.5 -33.8L23.5 -40.7M27.6 -27.6L30.4 -30.4M33.8 -19.5L40.7 -23.5M37.7 -10.1L41.5 -11.1"/><circle class="sun" r="33"/><g class="lid"><path class="white" d="M-26 0Q0 -25 26 0Q0 25 -26 0Z"/><circle class="pup" r="8"/></g></svg>
 <p id="kind">Карьерное Таро</p>
 <h1 id="q" class="name">Эйчародей</h1>
 <div id="menu"><p id="tag">Рекрутер промолчит,<br>но будут знаки</p><div class="list" id="ask"></div></div>
@@ -188,11 +198,11 @@ const SPREADS=[
 {"id": "22gbhb", "u": "22gbhb", "q": 2, "cards": ["Тысяча откликов", "Вы приняты", "Незнакомый номер"], "a": "Теперь позвонят остальные девятьсот девяносто девять компаний.", "top": 1},
 {"id": "2kzxdm", "u": "2kzxdm", "q": 1, "cards": ["Прочитали и молчат", "Вас не слышно", "Через 5 лет"], "a": "Рекрутер играет в молчанку. Пока ведёт."},
 {"id": "2pj77x", "u": "2pj77x", "q": 1, "cards": ["Немного о себе", "Мы дадим обратную связь", "Дружный коллектив"], "a": "Самое интересное о тебе написали в чате, где тебя нет.", "top": 1},
-{"id": "34zhr6", "u": "34zhr6", "q": 0, "cards": ["Небольшое тестовое", "Через 5 лет", "Вы приняты"], "a": "Да. Твои дети как раз доделают тестовое."},
+{"id": "34zhr6", "u": "34zhr6", "q": 0, "cards": ["Небольшое тестовое", "Через 5 лет", "Вы приняты"], "a": "Работу найдут твои дети, когда доделают тестовое."},
 {"id": "37fj8t", "u": "37fj8t", "q": 0, "cards": ["Вы в финале", "Вас проверяют", "Незнакомый номер"], "a": "Осталось дозвониться до твоей первой учительницы.", "old": true},
 {"id": "453d49", "u": "453d49", "q": 1, "cards": ["Созвонимся?", "Вас не слышно", "Мы дадим обратную связь"], "a": "Тебе всё подробно объяснили, просто с выключенным микрофоном.", "top": 1},
 {"id": "4kmz3p", "u": "4kmz3p", "q": 0, "cards": ["Найду за две недели", "Можно без опыта", "Курьер"], "a": "Хоть завтра. Но ты же хочешь по специальности.", "top": 1},
-{"id": "4pcpz3", "u": "4pcpz3", "q": 2, "cards": ["Вы в финале", "Небольшое тестовое", "Вакансия в архиве"], "a": "Ты пройдёшь все этапы. Вакансия не доживёт."},
+{"id": "4pcpz3", "u": "4pcpz3", "q": 2, "cards": ["Вы в финале", "Небольшое тестовое", "Вакансия в архиве"], "a": "Победа. Ты пройдёшь все этапы, а вакансия не доживёт.", "w": 1},
 {"id": "4r7p4x", "u": "4r7p4x", "q": 2, "cards": ["Стрессоустойчивость", "Вас проверяют", "Паническая атака"], "a": "Проверят, кто из вас стрессоустойчивее. Рекрутер сдастся первым."},
 {"id": "4sghx3", "u": "4sghx3", "q": 1, "cards": ["Вы для нас слишком хороши", "Выбрали другого", "Прочитали и молчат"], "a": "Им неловко признаться, что взяли кого попроще.", "top": 1},
 {"id": "4w766r", "u": "4w766r", "q": 0, "cards": ["Кадровый резерв", "Через 5 лет", "Мы вам перезвоним"], "a": "Номер лучше не менять.", "top": 1},
@@ -201,46 +211,47 @@ const SPREADS=[
 {"id": "5w45pn", "u": "5w45pn", "q": 2, "cards": ["Потолка нет", "Давайте после праздников", "Мы вам перезвоним"], "a": "Судя по картам, тебя ждёт не работа, а ремонт.", "top": 1},
 {"id": "6bcjqn", "u": "6bcjqn", "q": 2, "cards": ["Оффер", "Потолка нет", "Паническая атака"], "a": "Зарплата без потолка. Про пол тоже стоит спросить.", "top": 1},
 {"id": "6hs2jj", "u": "6hs2jj", "q": 2, "cards": ["Динамично развивающаяся", "Созвонимся?", "Через 5 лет"], "a": "Спросят, где ты видишь себя через пять лет. Компания столько не проживёт."},
-{"id": "6kf73c", "u": "6kf73c", "q": 0, "cards": ["Кадровый резерв", "Всё ещё в поиске", "Мы вам перезвоним"], "a": "Конечно. Перед тобой в резерве всего один человек, он там с 2009 года."},
+{"id": "6kf73c", "u": "6kf73c", "q": 0, "cards": ["Кадровый резерв", "Всё ещё в поиске", "Мы вам перезвоним"], "a": "Вот-вот. Перед тобой в резерве всего один человек, он там с 2009 года.", "w": 1},
 {"id": "74wpwx", "u": "74wpwx", "q": 1, "cards": ["Небольшое тестовое", "Прочитали и молчат", "Вас повысят"], "a": "За твоё тестовое там уже кого-то повысили.", "top": 1},
-{"id": "83m5dc", "u": "83m5dc", "q": 0, "cards": ["Работа мечты", "Вы в финале", "Выбрали другого"], "a": "Да, как только у директора закончатся племянники."},
+{"id": "83m5dc", "u": "83m5dc", "q": 0, "cards": ["Работа мечты", "Вы в финале", "Выбрали другого"], "a": "Как только у директора закончатся племянники."},
 {"id": "8gwjnt", "u": "8gwjnt", "q": 1, "cards": ["Тысяча откликов", "Мы дадим обратную связь", "Через 5 лет"], "a": "Отвечают всем по алфавиту. Уже дошли до буквы «Б».", "top": 1},
-{"id": "8wfmkj", "u": "8wfmkj", "q": 2, "cards": ["Вы приняты", "Удалёнка", "Дружный коллектив"], "a": "Выяснится, что удалёнка у них в офисе."},
+{"id": "8wfmkj", "u": "8wfmkj", "q": 2, "cards": ["Вы приняты", "Удалёнка", "Дружный коллектив"], "a": "Полная свобода. Удалёнка у них в офисе.", "w": 1},
 {"id": "bfvq5q", "u": "bfvq5q", "q": 0, "cards": ["Вы в финале", "Давайте после праздников", "Всё ещё в поиске"], "a": "Сразу после праздников. Каких именно, карты не уточнили.", "top": 1},
-{"id": "bvxkwb", "u": "bvxkwb", "q": 0, "cards": ["Тысяча откликов", "Сопроводительное", "Давайте после праздников"], "a": "Скоро. Твоё письмо уже дочитали до слова «здравствуйте».", "top": 1},
-{"id": "d26r9j", "u": "d26r9j", "q": 0, "cards": ["Вы в финале", "Вас проверяют", "Прочитали и молчат"], "a": "Скоро. Проверяют твои соцсети и не могут оторваться.", "top": 1},
+{"id": "bvxkwb", "u": "bvxkwb", "q": 0, "cards": ["Тысяча откликов", "Сопроводительное", "Давайте после праздников"], "a": "Скоро. Твоё письмо уже дочитали до слова «здравствуйте».", "top": 1, "w": 1},
+{"id": "d26r9j", "u": "d26r9j", "q": 0, "cards": ["Вы в финале", "Вас проверяют", "Прочитали и молчат"], "a": "Скоро. Проверяют твои соцсети и не могут оторваться.", "top": 1, "w": 1},
 {"id": "d9vs3n", "u": "d9vs3n", "q": 2, "cards": ["Всё ещё в поиске", "Вы приняты", "Паническая атака"], "a": "Искать работу было как-то спокойнее.", "top": 1},
 {"id": "dgqz5w", "u": "dgqz5w", "q": 1, "cards": ["Динамично развивающаяся", "Потолка нет", "Вакансия в архиве"], "a": "Развивались так динамично, что пробили потолок и закрылись."},
 {"id": "dj986r", "u": "dj986r", "q": 0, "cards": ["Работа мечты", "Вы нам очень понравились, но…", "Курьер"], "a": "В офис мечты попадёшь уже сегодня. С двумя пиццами."},
 {"id": "fbvsmh", "u": "fbvsmh", "q": 2, "cards": ["Созвонимся?", "Гибкий график", "Оффер"], "a": "В оффере гибкий график. Гнуться будешь ты."},
 {"id": "fmjwmn", "u": "fmjwmn", "q": 0, "cards": ["Найду за две недели", "Тысяча откликов", "Вы приняты"], "a": "Две недели считаются с последнего отклика.", "top": 1},
 {"id": "fr7f6c", "u": "fr7f6c", "q": 2, "cards": ["Оффер", "Паническая атака", "Мы вам перезвоним"], "a": "На этот раз перезвонить обещаешь ты.", "top": 1},
-{"id": "g8z2kb", "u": "g8z2kb", "q": 1, "cards": ["Вы нам очень понравились, но…", "Кадровый резерв", "Пропавший рекрутер"], "a": "Твоё резюме в кадровом резерве. Где сам резерв, не знает никто."},
+{"id": "g8z2kb", "u": "g8z2kb", "q": 1, "cards": ["Вы нам очень понравились, но…", "Кадровый резерв", "Пропавший рекрутер"], "a": "Тебя берегут. Где сам кадровый резерв, не знает никто.", "w": 1},
 {"id": "gdth9t", "u": "gdth9t", "q": 1, "cards": ["Тысяча откликов", "Вакансия в архиве", "Прочитали и молчат"], "a": "В компании уже забыли, кого искали.", "top": 1},
 {"id": "hnzxcq", "u": "hnzxcq", "q": 2, "cards": ["Сопроводительное", "Вас проверяют", "Выбрали другого"], "a": "Узнают, что письмо писала нейросеть. Её и возьмут."},
-{"id": "hwp5m7", "u": "hwp5m7", "q": 0, "cards": ["Выбрали другого", "Испытательный срок", "Мы вам перезвоним"], "a": "Скоро. Тот, другой, уже начинает понимать, куда попал.", "top": 1},
+{"id": "hwp5m7", "u": "hwp5m7", "q": 0, "cards": ["Выбрали другого", "Испытательный срок", "Мы вам перезвоним"], "a": "Скоро. Тот, другой, уже начинает понимать, куда попал.", "top": 1, "w": 1},
 {"id": "hzfr4g", "u": "hzfr4g", "q": 0, "cards": ["Небольшое тестовое", "Испытательный срок", "Дружный коллектив"], "a": "Ты уже третий месяц там работаешь. Они называют это тестовым."},
-{"id": "kbd4bf", "u": "kbd4bf", "q": 0, "cards": ["Прочитали и молчат", "Стрессоустойчивость", "Мы вам перезвоним"], "a": "Да. Два месяца тишины были проверкой на стресс."},
-{"id": "mp32v4", "u": "mp32v4", "q": 2, "cards": ["Созвонимся?", "Дружный коллектив", "Стрессоустойчивость"], "a": "На созвон придут девять человек. Один даже улыбнётся."},
-{"id": "n6mhk3", "u": "n6mhk3", "q": 0, "cards": ["Вакансия в архиве", "Через 5 лет", "Мы вам перезвоним"], "a": "Найдёшь. Её как раз раскопали археологи."},
+{"id": "kbd4bf", "u": "kbd4bf", "q": 0, "cards": ["Прочитали и молчат", "Стрессоустойчивость", "Мы вам перезвоним"], "a": "Два месяца тишины были проверкой на стресс."},
+{"id": "mp32v4", "u": "mp32v4", "q": 2, "cards": ["Созвонимся?", "Дружный коллектив", "Стрессоустойчивость"], "a": "Тёплый приём. На созвон придут девять человек, один даже улыбнётся.", "w": 1},
+{"id": "n6mhk3", "u": "n6mhk3", "q": 0, "cards": ["Вакансия в архиве", "Через 5 лет", "Мы вам перезвоним"], "a": "Её как раз раскопали археологи."},
 {"id": "nmw9hk", "u": "nmw9hk", "q": 1, "cards": ["Работа мечты", "Тысяча откликов", "Прочитали и молчат"], "a": "Мечты сбываются.", "top": 1},
 {"id": "p7htjp", "u": "p7htjp", "q": 1, "cards": ["Оффер", "Курьер", "Незнакомый номер"], "a": "Оффер выслали с курьером. Это его звонки ты сбрасываешь."},
-{"id": "pqb5ns", "u": "pqb5ns", "q": 0, "cards": ["Найду за две недели", "Испытательный срок", "Выбрали другого"], "a": "Найдёшь. И так каждые две недели."},
+{"id": "pqb5ns", "u": "pqb5ns", "q": 0, "cards": ["Найду за две недели", "Испытательный срок", "Выбрали другого"], "a": "Найдёшь. И так каждые две недели.", "w": 1},
 {"id": "q3bzhk", "u": "q3bzhk", "q": 1, "cards": ["Мы дадим обратную связь", "Пропавший рекрутер", "Всё ещё в поиске"], "a": "Рекрутер третий месяц подбирает слова, чтобы тебя не обидеть.", "top": 1},
 {"id": "qj262n", "u": "qj262n", "q": 1, "cards": ["Пропавший рекрутер", "Вас повысят", "Мы вам перезвоним"], "a": "Рекрутера повысили за умение не перезванивать.", "top": 1},
 {"id": "rtfdrf", "u": "rtfdrf", "q": 2, "cards": ["Немного о себе", "Вы для нас слишком хороши", "Вы нам очень понравились, но…"], "a": "Отказ, но такой тёплый, что ты ещё и спасибо скажешь.", "top": 1},
 {"id": "s3z4v8", "u": "s3z4v8", "q": 2, "cards": ["Сопроводительное", "Вы приняты", "Паническая атака"], "a": "Теперь придётся уметь всё, что там написано.", "top": 1},
 {"id": "schxw7", "u": "schxw7", "q": 0, "cards": ["Пропавший рекрутер", "Паническая атака", "Всё ещё в поиске"], "a": "Рекрутер вчера спрашивал у карт то же самое."},
-{"id": "tdrtzz", "u": "tdrtzz", "q": 2, "cards": ["Вы в финале", "Вас повысят", "Вы нам очень понравились, но…"], "a": "Повышение: теперь тебе откажет лично директор."},
+{"id": "tdrtzz", "u": "tdrtzz", "q": 2, "cards": ["Вы в финале", "Вас повысят", "Вы нам очень понравились, но…"], "a": "Повышение. Теперь тебе откажет лично директор.", "w": 1},
 {"id": "twg99z", "u": "twg99z", "q": 1, "cards": ["Мы вам перезвоним", "Незнакомый номер", "Паническая атака"], "a": "Рекрутеры тоже боятся звонить незнакомым людям.", "top": 1},
 {"id": "v3nx9d", "u": "v3nx9d", "q": 1, "cards": ["Удалёнка", "Вас проверяют", "Вакансия в архиве"], "a": "Вакансия была удалённая. Её и удалили."},
 {"id": "w6xztd", "u": "w6xztd", "q": 1, "cards": ["Вы для нас слишком хороши", "Прочитали и молчат", "Дружный коллектив"], "a": "Твоё резюме зачитывают на планёрках, чтобы сотрудникам было стыдно.", "top": 1},
 {"id": "wf3jgg", "u": "wf3jgg", "q": 2, "cards": ["Вы в финале", "Вас не слышно", "Оффер"], "a": "Зарплату назовут в самом конце и шёпотом.", "top": 1},
 {"id": "wff99h", "u": "wff99h", "q": 2, "cards": ["Пропавший рекрутер", "Мы дадим обратную связь", "Кадровый резерв"], "a": "Рекрутер вернётся, чтобы бросить тебя официально.", "top": 1},
-{"id": "wmz3nr", "u": "wmz3nr", "q": 2, "cards": ["Всё ещё в поиске", "Мы вам перезвоним", "Незнакомый номер"], "a": "Тебе перезвонят. Ты как раз будешь в душе."},
-{"id": "x3hrjq", "u": "x3hrjq", "q": 0, "cards": ["Можно без опыта", "Вас проверяют", "Всё ещё в поиске"], "a": "Конечно. Осталось набрать пять лет опыта для вакансии без опыта."},
+{"id": "wmz3nr", "u": "wmz3nr", "q": 2, "cards": ["Всё ещё в поиске", "Мы вам перезвоним", "Незнакомый номер"], "a": "Тебе перезвонят. Ты как раз будешь в душе.", "w": 1},
+{"id": "x3hrjq", "u": "x3hrjq", "q": 0, "cards": ["Можно без опыта", "Вас проверяют", "Всё ещё в поиске"], "a": "Осталось набрать пять лет опыта для вакансии без опыта."},
 {"id": "xsmcpk", "u": "xsmcpk", "q": 0, "cards": ["Вы приняты", "Пропавший рекрутер", "Всё ещё в поиске"], "a": "Тебя взяли ещё весной, просто не хотели отвлекать от поисков.", "top": 1},
 {"id": "xvz2zw", "u": "xvz2zw", "q": 2, "cards": ["Созвонимся?", "Вас проверяют", "Дружный коллектив"], "a": "Камеру попросят не выключать.", "top": 1},
+{"id": "xz8d2h", "u": "xz8d2h", "q": 2, "cards": ["Выбрали другого", "Паническая атака", "Курьер"], "a": "Лучшие события в вашей жизни у вас впереди.", "top": 1},
 {"id": "zhhwtd", "u": "zhhwtd", "q": 0, "cards": ["Вы приняты", "Незнакомый номер", "Всё ещё в поиске"], "a": "Она тебя уже нашла. Ты не берёшь трубку с незнакомых номеров."}
 ];
 const HELLO=document.getElementById('q').textContent;
@@ -259,23 +270,23 @@ document.getElementById('counter')?.addEventListener('load',()=>{late.splice(0).
 let opened=-1,played=0; // открыто карт в незаконченном раскладе (-1: расклада нет) и сколько раскладов досмотрели за заход
 function left(){if(opened>=0)track('left',{cards:opened});opened=-1}
 addEventListener('pagehide',left);
-const LOGIC='56 раскладов, лучшие первыми',KEY='cards-answer-v1',$=i=>document.getElementById(i);
+const LOGIC='57 раскладов, лучшие первыми',KEY='cards-answer-v1',$=i=>document.getElementById(i);
 let st={wait:[],seen:{},recent:[]}; // seen: сколько раз человек видел расклад с этим id
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={wait:s.wait||[],seen:s.seen||Object.fromEntries((s.shown||[]).map(id=>[id,1])),recent:s.recent||[]}}catch{}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={wait:s.wait||[],seen:s.seen||Object.fromEntries((s.shown||[]).map(id=>[id,1])),recent:s.recent||[],word:s.word}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const seen=s=>st.seen[s.id]||0,ofQ=q=>SPREADS.filter(s=>s.q===q&&!s.old),least=q=>Math.min(...ofQ(q).map(seen));
 
 // Порядок показа. Сначала то, что человек видел реже всего: повтор возможен, только когда показаны все.
 // Из этого без карт прошлого расклада, если такие есть, и первыми самые смешные (top), потом остальные. Среди равных берём тот, где меньше карт
-// из четырёх последних раскладов. При ничьей решает случай,
+// из четырёх последних раскладов. Ответы, которые начинаются со слова-связки (w), подряд не идут. При ничьей решает случай,
 // но чаще выпадают расклады с ходовыми картами: иначе они скопятся в конце и пойдут подряд.
 function deal(q){
   const min=least(q);let a=ofQ(q).filter(s=>seen(s)===min);const only=f=>{if(a.some(f))a=a.filter(f)};
-  only(s=>!s.cards.some(c=>st.recent[0]?.includes(c)));only(s=>s.top);
+  only(s=>!s.cards.some(c=>st.recent[0]?.includes(c)));only(s=>s.top);only(s=>!(s.w&&st.word));
   const near=s=>st.recent.reduce((n,cards,i)=>n+s.cards.filter(c=>cards.includes(c)).length*(i?1:10),0);
   const often=s=>Math.max(...s.cards.map(c=>a.filter(x=>x.cards.includes(c)).length));
   const m=Math.min(...a.map(near));a=a.filter(s=>near(s)===m).map(s=>[Math.random()**(1/often(s)),s]).sort((x,y)=>y[0]-x[0]);
-  const s=a[0][1];st.recent=[s.cards,...st.recent].slice(0,4);return s;
+  const s=a[0][1];st.recent=[s.cards,...st.recent].slice(0,4);st.word=!!s.w;return s;
 }
 
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,T=calm?.2:1;
@@ -323,14 +334,30 @@ function fit(){
 // На телефоне высота окна меняется, когда прячется панель браузера: карты от этого двигаться не должны.
 addEventListener('resize',()=>{if(innerWidth!==fitted||mouse&&innerHeight!==H)fit()});
 addEventListener('touchstart',()=>{},{passive:true}); // без этого Safari на айфоне не показывает отклик на нажатие
-// Зрачок карты, которую пора открыть, следит за курсором.
-let mx=null,my=0,looking=0;
+// Зрачок следит за курсором: на старте у глаза над названием, в раскладе у карты, которую пора открыть.
+let mx=null,my=0,looking=0;const eye=$('eye');
+function aim(el,to,x,y){
+  const r=el.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,d=Math.hypot(dx,dy)||1,n=Math.min(1,d/(r.width*.6));
+  to.style.setProperty('--px',(dx/d*n*11).toFixed(2)+'px');to.style.setProperty('--py',(dy/d*n*4).toFixed(2)+'px');
+}
 function look(){
-  looking=0;const c=document.querySelector('.turn');if(!c||mx===null)return;
-  const r=c.getBoundingClientRect(),dx=mx-r.left-r.width/2,dy=my-r.top-r.height/2,d=Math.hypot(dx,dy)||1,n=Math.min(1,d/(r.width*.6));
-  $('cards').style.setProperty('--px',(dx/d*n*11).toFixed(2)+'px');$('cards').style.setProperty('--py',(dy/d*n*4).toFixed(2)+'px');
+  looking=0;if(mx===null)return;const c=document.querySelector('.turn');
+  if(!$('menu').hidden){eye.classList.remove('idle');aim(eye,eye,mx,my)}else if(c)aim(c,$('cards'),mx,my);
 }
 if(mouse&&!calm)addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX;my=e.clientY;looking||=requestAnimationFrame(look)});
+// Без мышки глаз смотрит на палец, а в тишине косится на вопросы. Моргает на любом устройстве.
+if(!calm){
+  let back;const rest=ms=>{clearTimeout(back);back=setTimeout(()=>{eye.classList.add('idle');eye.style.setProperty('--px','0px');eye.style.setProperty('--py','0px')},ms)};
+  if(!mouse)for(const t of ['pointerdown','pointermove'])addEventListener(t,e=>{if($('menu').hidden)return;eye.classList.remove('idle');aim(eye,eye,e.clientX,e.clientY);rest(1200)},{passive:true});
+  eye.addEventListener('animationend',()=>eye.classList.remove('shut'));
+  let n=0;const live=()=>{
+    if(!$('menu').hidden&&!document.hidden){
+      if(!mouse&&n++%2){eye.classList.add('idle');eye.style.setProperty('--px',(Math.random()*8-4).toFixed(1)+'px');eye.style.setProperty('--py','4px');rest(1500)}
+      else eye.classList.add('shut');
+    }
+    setTimeout(live,2600+Math.random()*2600)};
+  setTimeout(live,1800);
+}
 // Ждём, пока карты действительно доедут, а не угадываем по часам: на медленном телефоне движение кончается позже.
 function settled(){
   const a=$('cards').getAnimations?.({subtree:true}).filter(a=>a.transitionProperty==='transform'&&a.effect.target.matches('.card,.flip'))||[];
