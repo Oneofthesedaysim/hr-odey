@@ -21,6 +21,12 @@
 <meta name="apple-mobile-web-app-title" content="Эйчародей">
 <script>try{const q=new URLSearchParams(location.search),me=q.get('me');if(me){me==='1'||me==='2'?localStorage.setItem('taro-me',me):localStorage.removeItem('taro-me');q.delete('me');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}window.taroMe=localStorage.getItem('taro-me')}catch{}</script>
 <script defer id="counter" src="https://cloud.umami.is/script.js" data-website-id="d879dfbc-d433-439b-9960-69f860520cb7" data-domains="hr-odey.com"></script>
+<script>
+// Поломки у людей: taro-error, текст ошибки браузера и строка, не больше трёх за заход. Стоит до игры, чтобы поймать и её.
+{let n=0;const was=new Set,send=m=>{m=m.slice(0,140);if(window.taroMe||n>2||was.has(m))return;n++;was.add(m);const go=()=>{try{umami.track('taro-error',{m})}catch{}};window.umami?go():document.getElementById('counter')?.addEventListener('load',go)};
+addEventListener('error',e=>{const t=e.target;if(t&&t!==window&&t.src){if(t.id!=='counter')send('не загрузился '+t.src.split('/').pop().split('?')[0])}else if((e.filename||'').startsWith(location.origin))send(e.message+' @'+e.lineno+':'+e.colno)},true);
+addEventListener('unhandledrejection',e=>{const r=e.reason,k=String(r?.stack||'');if(k.includes(location.origin))send('promise '+(r.message||r))})}
+</script>
 <script>if(window.taroMe)document.getElementById('counter').dataset.autoTrack='false'</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
@@ -282,7 +288,24 @@ function track(event,data){
   try{umami.track('taro-'+event,data)}catch{}
 }
 document.getElementById('counter')?.addEventListener('load',()=>{late.splice(0).forEach(e=>track(...e));if(ME)sendMine()});
-let opened=-1,played=0; // открыто карт в незаконченном раскладе (-1: расклада нет) и сколько раскладов досмотрели за заход
+// Откуда человек: метка в ссылке, сайт-источник, а если приложение его не передаёт, то само приложение. Плюс был ли уже здесь. Раз за вкладку.
+const mem=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch{return null}};
+function from(){
+  const site=h=>[[/(^|\.)(facebook|fb)\./,'facebook'],[/(^|\.)instagram\./,'instagram'],[/^t\.co$|(^|\.)(twitter|x)\.com$/,'x'],[/^t\.me$|telegram/,'telegram'],[/(^|\.)vk\./,'vk'],[/(^|\.)linkedin\.|^lnkd\.in$/,'linkedin'],[/(^|\.)(google|yandex|ya|bing|duckduckgo)\./,'поиск']].find(x=>x[0].test(h))?.[1]||h;
+  const utm=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase().replace(/[^\wа-яё.-]/g,'').slice(0,24);if(utm)return utm;
+  let h='';try{h=new URL(document.referrer).hostname.toLowerCase()}catch{}
+  if(h&&h!==location.hostname)return site(h).slice(0,40);
+  const a=navigator.userAgent;
+  return /Instagram/.test(a)?'instagram':/FBA[NV]|FB_IAB/.test(a)?'facebook':/Twitter/.test(a)?'x':window.TelegramWebviewProxy||/Telegram/.test(a)?'telegram':/LinkedInApp/.test(a)?'linkedin':/VKAndroidApp|VKClient|vk_/.test(a)?'vk':/; wv\)/.test(a)?'другое приложение':'напрямую';
+}
+// Какой по счёту в цепочке: 0 пришёл сам, 1 от друга, 2 от друга друга. Число едет в отправленной ссылке (?g=1), о самих людях в нём ничего нет.
+let chain=0;{const g=new URLSearchParams(location.search).get('g');if(/^[1-9]$/.test(g||''))mem('taro-g',g);chain=+mem('taro-g')||0}
+const link=u=>SITE+u+'/?g='+Math.min(9,chain+1);
+// Живой человек, а не робот, который открыл страницу ради превью: первое касание, движение мыши, прокрутка или клавиша.
+const LIVE=['pointerdown','pointermove','touchstart','wheel','keydown'];
+function live(e){if(!e.isTrusted)return;LIVE.forEach(n=>removeEventListener(n,live));if(!mem('taro-live')){mem('taro-live','1');track('live')}}
+LIVE.forEach(n=>addEventListener(n,live,{passive:true}));
+let opened=-1,played=0,looked=false; // открыто карт в незаконченном раскладе (-1: расклада нет) и сколько раскладов досмотрели за заход
 function left(){if(opened>=0)track('left',{cards:opened});opened=-1}
 addEventListener('pagehide',left);
 const LOGIC='64 расклада, лучшие первыми',KEY='cards-answer-v1'+(ME==='2'?'-2':''), // у второго оценщика своя память показанного и свои оценки
@@ -404,7 +427,7 @@ async function start(q){
     $('hint').textContent=['Открой первую карту','Теперь вторую','И последнюю'][i];
     await new Promise(r=>c.addEventListener('click',r,{once:true}));
     if(me!==run)return;
-    opened=i+1;c.classList.remove('turn');$('hint').textContent='';
+    opened=i+1;if(!played&&i<2)track('card'+opened); /* шаги первого расклада за заход, третий это done */c.classList.remove('turn');$('hint').textContent='';
     c.setAttribute('aria-label',s.cards[i]);
     c.classList.add('big','wake');
     await Promise.all([wait(1050),settled()]);if(me!==run)return;
@@ -429,7 +452,7 @@ async function start(q){
 // Открытую карту можно рассмотреть ещё раз.
 function inspect(cs){
   $('cards').classList.add('done');
-  cs.forEach(c=>{c.disabled=false;c.addEventListener('click',()=>{const on=!c.classList.contains('big');cs.forEach(x=>x.classList.remove('big'));c.classList.toggle('big',on)})});
+  cs.forEach(c=>{c.disabled=false;c.addEventListener('click',()=>{if(!looked){looked=true;track('look')}const on=!c.classList.contains('big');cs.forEach(x=>x.classList.remove('big'));c.classList.toggle('big',on)})});
 }
 
 // Отправить другу: уходит ссылка на этот расклад, картинку с картами и ответом мессенджер берёт со страницы сам.
@@ -441,17 +464,17 @@ function openShare(url){
 }
 async function share(){
   if(!game)return;if($('under').classList.contains('sharing'))return closeShare();
-  const url=SITE+game.u+'/';
+  const url=link(game.u);
   // На телефоне системное меню «Поделиться», на компьютере и там, где его нет, своё.
-  if(!mouse&&navigator.share)try{await navigator.share({title:'Эйчародей',url});track('share',{how:'phone',s:game.u});return}catch(e){if(e.name==='AbortError'){track('share-cancel');return}}
+  if(!mouse&&navigator.share)try{await navigator.share({title:'Эйчародей',url});track('share',{how:'phone',s:game.u,g:chain});return}catch(e){if(e.name==='AbortError'){track('share-cancel');return}}
   openShare(url);
 }
 async function copy(){
-  const url=SITE+game.u+'/';let ok=false;
+  const url=link(game.u);let ok=false;
   try{await navigator.clipboard.writeText(url);ok=true}catch{
     const t=document.createElement('textarea');t.value=url;t.style.cssText='position:fixed;top:0;opacity:0';document.body.append(t);t.select();
     try{ok=document.execCommand('copy')}catch{}t.remove();$('copy').focus()}
-  if(ok)track('share',{how:'link',s:game.u});$('copy').textContent=ok?'Скопировано':'Не получилось';
+  if(!ok)track('copy-fail');if(ok)track('share',{how:'link',s:game.u,g:chain});$('copy').textContent=ok?'Скопировано':'Не получилось';
 }
 // Расклад, который прислал друг: сразу открыт, под ним одно приглашение сыграть самому.
 function guest(s){
@@ -460,7 +483,7 @@ function guest(s){
   $('next').hidden=true;$('home').outerHTML='<a id="home" href="../">Спросить карты самому</a>';
   const cs=table();cs.forEach((c,i)=>{c.querySelector('.face').innerHTML=Tarot.svg(s.cards[i]);c.setAttribute('aria-label',s.cards[i]);c.classList.remove('off');c.classList.add('open')});
   $('low').classList.remove('pre');inspect(cs);
-  if(!seen(s)){st.seen[s.id]=1;keep()}track('arrive',{s:s.u});$('home').addEventListener('click',()=>track('self'));
+  if(!seen(s)){st.seen[s.id]=1;keep()}track('arrive',{s:s.u,g:chain});$('home').addEventListener('click',()=>track('self'));
 }
 
 let done;const loaded=new Promise(r=>done=r);
@@ -486,7 +509,7 @@ function sendMine(){
 for(const b of VOTES)b.addEventListener('click',()=>vote(b.textContent));
 $('votes').hidden=!ME;
 $('again').addEventListener('click',()=>{if(!game)return;track('again');start(game.q)});
-$('tg').addEventListener('click',()=>track('share',{how:'telegram',s:game.u}));$('by').addEventListener('click',()=>track('copyright'));
+$('tg').addEventListener('click',()=>track('share',{how:'telegram',s:game.u,g:chain}));$('by').addEventListener('click',()=>track('copyright'));
 $('send').addEventListener('click',share);$('copy').addEventListener('click',copy);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('under').classList.contains('sharing')){closeShare();$('send').focus()}});
 $('home').addEventListener('click',()=>{track('home');menu()});
@@ -499,6 +522,7 @@ $('theme').addEventListener('click',e=>{
 });
 $('ask').replaceChildren(...QS.map((q,i)=>{const b=document.createElement('button');b.className='b';b.id='q'+i;b.textContent=q;b.addEventListener('click',()=>{track('ask',{q:i+1});start(i)});return b}));
 theme(document.documentElement.classList.contains('night'));
+if(!mem('taro-from')){mem('taro-from','1');track('from',{from:from(),back:Object.keys(st.seen).length?1:0})}
 const GUEST=SPREADS.find(s=>s.u===document.documentElement.dataset.spread);
 if(GUEST)guest(GUEST);else fit();
 start0();
