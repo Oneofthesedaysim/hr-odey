@@ -18,7 +18,7 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Эйчародей">
-<script>try{const q=new URLSearchParams(location.search),me=q.get('me');if(me){me==='1'?localStorage.setItem('taro-me','1'):localStorage.removeItem('taro-me');q.delete('me');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}window.taroMe=localStorage.getItem('taro-me')==='1'}catch{}</script>
+<script>try{const q=new URLSearchParams(location.search),me=q.get('me');if(me){me==='1'||me==='2'?localStorage.setItem('taro-me',me):localStorage.removeItem('taro-me');q.delete('me');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}window.taroMe=localStorage.getItem('taro-me')}catch{}</script>
 <script defer id="counter" src="https://cloud.umami.is/script.js" data-website-id="d879dfbc-d433-439b-9960-69f860520cb7" data-domains="hr-odey.com"></script>
 <script>if(window.taroMe)document.getElementById('counter').dataset.autoTrack='false'</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -258,9 +258,9 @@ const HELLO=document.getElementById('q').textContent;
 const SITE='https://hr-odey.com/'; // здесь у каждого расклада свой адрес: SITE + u + '/'
 // Учёт в Umami, без cookies и без данных о человеке: имя события и, если нужно, код расклада. Просмотр страницы Umami считает сам.
 // Каждое поле события расходует лимит тарифа, поэтому полей минимум: вопрос узнаётся по коду расклада.
-// Личный режим: hr-odey.com/?me=1 включает, ?me=0 выключает, помнит устройство. Под ответом кнопки оценки,
-// заходы и игра не считаются, в Umami уходит только сама оценка: taro-rate, «код расклада оценка» одним полем.
-const ME=!!window.taroMe,late=[];
+// Личный режим: hr-odey.com/?me=1 первый оценщик, ?me=2 второй, ?me=0 выключает, помнит устройство. Под ответом кнопки оценки,
+// заходы и игра не считаются, в Umami уходит только сама оценка: taro-rate, «код расклада, оценка, номер оценщика» одним полем (без номера: первый).
+const ME=window.taroMe||'',late=[];
 function track(event,data){
   if(ME||!document.getElementById('counter'))return;
   if(!window.umami){late.push([event,data]);return}
@@ -270,7 +270,8 @@ document.getElementById('counter')?.addEventListener('load',()=>{late.splice(0).
 let opened=-1,played=0; // открыто карт в незаконченном раскладе (-1: расклада нет) и сколько раскладов досмотрели за заход
 function left(){if(opened>=0)track('left',{cards:opened});opened=-1}
 addEventListener('pagehide',left);
-const LOGIC='57 раскладов, лучшие первыми',KEY='cards-answer-v1',$=i=>document.getElementById(i);
+const LOGIC='57 раскладов, лучшие первыми',KEY='cards-answer-v1'+(ME==='2'?'-2':''), // у второго оценщика своя память показанного и свои оценки
+  $=i=>document.getElementById(i);
 let st={wait:[],seen:{},recent:[]}; // seen: сколько раз человек видел расклад с этим id
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={wait:s.wait||[],seen:s.seen||Object.fromEntries((s.shown||[]).map(id=>[id,1])),recent:s.recent||[],word:s.word}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
@@ -458,7 +459,7 @@ async function start0(){
 function vote(v){
   if(!game)return;game.vote=v;
   for(const b of VOTES)b.setAttribute('aria-pressed',b.textContent===v);
-  if(ME){const r=game.u+' ';st.wait=[...st.wait.filter(w=>!w.startsWith(r)),r+v];keep();sendMine();return}
+  if(ME){const r=game.u+' ';st.wait=[...st.wait.filter(w=>!w.startsWith(r)),r+v+' '+ME];keep();sendMine();return}
   
 }
 // Счётчик могут закрыть блокировщик или связь: оценка ждёт на устройстве и уходит при следующем открытии.
