@@ -155,8 +155,6 @@ h1.name{font-size:var(--t1);line-height:1}
 .fresh .card,.fresh .flip{transition:none} /* присланный расклад появляется сразу открытым */
 .guest #home{visibility:hidden}
 .guest #next .b{font-size:var(--t2);display:flex;align-items:center;text-decoration:none;color:inherit}
-.short{display:none}
-@media(max-width:560px){.wide{display:none}.short{display:inline}}
 .v[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .v[aria-pressed=true]~.v,.v:has(~.v[aria-pressed=true]){opacity:.45}
 @media(min-width:700px) and (max-height:760px){:root{--t2:28px;--t3:20px}}
@@ -174,7 +172,7 @@ h1.name{font-size:var(--t1);line-height:1}
 <p id="ans" aria-live="polite"></p>
 <div id="next"><button class="b" id="again">Ещё расклад</button><button class="b" id="send" aria-expanded="false" aria-controls="share">Отправить другу</button></div>
 <div id="under"><div class="row" id="votes" hidden><button class="v" id="fun" aria-pressed="false">смешно</button><button class="v" id="okay" aria-pressed="false">приемлемо</button><button class="v" id="miss" aria-pressed="false">мимо</button></div>
-<div class="row" id="share"><a class="v" id="tg" target="_blank" rel="noopener">Telegram</a><button class="v" id="copy"></button><button class="v" id="pic"></button></div></div>
+<div class="row" id="share"><a class="v" id="tg" target="_blank" rel="noopener">Telegram</a><button class="v" id="copy"></button></div></div>
 <p id="note" role="status"></p>
 </div></div>
 </div>
@@ -396,25 +394,10 @@ function inspect(cs){
 }
 
 // Отправить другу: уходит ссылка на этот расклад, картинку с картами и ответом мессенджер берёт со страницы сам.
-// На узком экране вместо «Скопировать ссылку» только «Ссылка»: в строку должны войти все три пункта.
-function say(id,text,short=text){$(id).setAttribute('aria-label',text);$(id).innerHTML=`<span class="wide">${text}</span><span class="short">${short}</span>`}
-let canPic=!!(window.ClipboardItem&&navigator.clipboard?.write);
-// Картинка расклада: та же, что в превью ссылки, но с адресом игры, чтобы по ней можно было найти игру.
-function picture(){return new Promise((ok,no)=>{
-  const i=new Image();i.onerror=()=>no(Error('нет картинки'));
-  i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);c.toBlob(b=>b?ok(b):no(Error('пусто')),'image/png')};
-  i.src=game.u+'/card.png'})}
-async function copyPic(){
-  track('share',{how:'image',s:game.u});
-  if(canPic)try{await navigator.clipboard.write([new ClipboardItem({'image/png':picture()})]);say('pic','Скопировано');return}
-    catch{canPic=false;say('pic','Скачать картинку','Скачать');return} // не умеет: тот же пункт теперь скачивает
-  
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(await picture());a.download='eicharodei.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);say('pic','Скачано')}catch{say('pic','Не получилось')}
-}
 function closeShare(){$('under').classList.remove('sharing');$('send')?.setAttribute('aria-expanded',false)}
 function openShare(url){
   $('tg').href='https://t.me/share/url?url='+encodeURIComponent(url);
-  say('copy','Скопировать ссылку','Ссылка');say('pic',canPic?'Скопировать картинку':'Скачать картинку','Картинка');
+  $('copy').textContent='Скопировать ссылку';
   $('under').classList.add('sharing');$('send').setAttribute('aria-expanded',true);track('share-open');
 }
 async function share(){
@@ -429,7 +412,7 @@ async function copy(){
   try{await navigator.clipboard.writeText(url);ok=true}catch{
     const t=document.createElement('textarea');t.value=url;t.style.cssText='position:fixed;top:0;opacity:0';document.body.append(t);t.select();
     try{ok=document.execCommand('copy')}catch{}t.remove();$('copy').focus()}
-  if(ok)track('share',{how:'link',s:game.u});say('copy',ok?'Скопировано':'Не получилось');
+  if(ok)track('share',{how:'link',s:game.u});$('copy').textContent=ok?'Скопировано':'Не получилось';
 }
 // Расклад, который прислал друг: сразу открыт, под ним одно приглашение сыграть самому.
 function guest(s){
@@ -465,7 +448,7 @@ for(const b of VOTES)b.addEventListener('click',()=>vote(b.textContent));
 $('votes').hidden=!ME;
 $('again').addEventListener('click',()=>{if(!game)return;track('again');start(game.q)});
 $('tg').addEventListener('click',()=>track('share',{how:'telegram',s:game.u}));$('by').addEventListener('click',()=>track('copyright'));
-$('send').addEventListener('click',share);$('copy').addEventListener('click',copy);$('pic').addEventListener('click',copyPic);
+$('send').addEventListener('click',share);$('copy').addEventListener('click',copy);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('under').classList.contains('sharing')){closeShare();$('send').focus()}});
 $('home').addEventListener('click',()=>{track('home');menu()});
 $('theme').addEventListener('click',e=>{
