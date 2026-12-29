@@ -522,7 +522,7 @@ $('theme').addEventListener('click',e=>{
 });
 $('ask').replaceChildren(...QS.map((q,i)=>{const b=document.createElement('button');b.className='b';b.id='q'+i;b.textContent=q;b.addEventListener('click',()=>{track('ask',{q:i+1});start(i)});return b}));
 theme(document.documentElement.classList.contains('night'));
-if(!mem('taro-from')){mem('taro-from','1');track('from',{from:from(),back:Object.keys(st.seen).length?1:0})}
+if(!mem('taro-from')){mem('taro-from','1');track('from',{from:from(),back:Object.keys(st.seen).length?1:0,scr:screen.width+'×'+screen.height}) /* экран нужен статистике, чтобы отсеивать роботов */}
 const GUEST=SPREADS.find(s=>s.u===document.documentElement.dataset.spread);
 if(GUEST)guest(GUEST);else fit();
 start0();
