@@ -15,10 +15,24 @@ theme(own?own==='night':dark.matches);
 dark.addEventListener('change',e=>{let o=null;try{o=localStorage.getItem('cards-theme')}catch{}if(!o)theme(e.matches)})}
 </script>
 <style>
-/* macOS утолщает светлые буквы на тёмном: без этого ночью шрифт выглядит полужирным. */
-html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-:root{color-scheme:light;--ink:#1b1a19;--paper:#efece4}:root.night{color-scheme:dark;--ink:#efe6d0;--paper:#100a24}
-body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;box-sizing:border-box;background:var(--paper);color:var(--ink);font:clamp(24px,6.6vw,34px)/1.2 TarotSerif,"Times New Roman",serif;text-align:center}
-h1{margin:16px 0 0;font:inherit}a{color:inherit;font-size:clamp(18px,5vw,24px);display:flex;align-items:center;min-height:48px;padding:0 16px;text-decoration-thickness:1px;text-underline-offset:.25em;text-decoration-skip-ink:none}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scrollbar-gutter:stable}
+:root{color-scheme:light;--ink:#1b1a19;--paper:#efece4;--sun:#ffd23f;--t2:clamp(24px,6.6vw,34px);--t3:clamp(18px,5vw,24px);--u:min(26px,2.4vh)}
+@media(min-width:700px) and (max-height:760px){:root{--t2:28px;--t3:20px}}
+:root.night{color-scheme:dark;--ink:#efe6d0;--paper:#100a24}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;background:var(--paper);color:var(--ink);font:var(--t2)/1.2 TarotSerif,"Times New Roman",serif;text-align:center}
+#kind{margin:-.1775em 0 0;padding-top:0;font-size:calc(var(--t2)/1.5);line-height:1.25;white-space:nowrap;position:relative;top:calc(var(--u)*2 - 2px)}
+@media(max-height:600px){#kind{top:10px}}
+#mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px}
+h1{margin:16px 0 0;font:inherit}
+#bar{width:100%;display:flex;flex-direction:column;align-items:center;font-size:16px;padding-bottom:8px}
+#home{display:flex;align-items:center;height:44px;color:inherit;font-size:var(--t3);text-decoration-thickness:1px;text-underline-offset:6px}
+#theme{font-size:16px;display:flex;align-items:center;gap:14px;height:44px;padding:0 20px;border:0;background:none;color:inherit;cursor:pointer}
+#theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+:root:not(.night) .sun .on,.night .moon .on{fill:var(--sun)}.night .moon .on{stroke:var(--sun)}
+#by{display:flex;align-items:center;height:28px;padding:0 12px;font-size:14px;color:inherit;text-decoration:none;white-space:nowrap;opacity:.75}
+@media(hover:none),(pointer:coarse){#by{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}}
+@media(max-height:600px){#home,#theme{height:40px}}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-</style></head><body><img src="/favicon.svg" width="96" height="96" alt=""><h1>Эта страница вам обязательно перезвонит.</h1><a href="/">Спросить у карт, когда</a><script src="/deck.js"></script></body></html>
+</style></head><body><p id="kind">Карьерное Таро «Эйчародей»</p><div id="mid"><img src="/favicon.svg" width="96" height="96" alt=""><h1>Эта страница вам обязательно перезвонит.</h1></div><div id="bar"><a id="home" href="/">Спросить у карт, когда</a><button id="theme" role="switch" aria-label="Ночная тема"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle class="on" cx="12" cy="12" r="4.500"/><path d="M12 2.500V4.500M12 19.500V21.500M2.500 12H4.500M19.500 12H21.500M5.300 5.300L6.700 6.700M17.300 17.300L18.700 18.700M5.300 18.700L6.700 17.300M17.300 6.700L18.700 5.300"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M16.500 4.500A8.500 8.500 0 1 0 16.500 19.500A9.500 9.500 0 0 1 16.500 4.500Z"/></svg></button><a id="by" href="https://alexeypopkov.com/ru/?utm_source=taro&amp;utm_medium=game&amp;utm_content=copyright" target="_blank" rel="noopener">© Alexey Popkov</a></div>
+<script>document.getElementById("theme").addEventListener("click",()=>{const n=!document.documentElement.classList.contains("night");theme(n);try{localStorage.setItem("cards-theme",n?"night":"day")}catch{}});theme(document.documentElement.classList.contains("night"))</script><script src="/deck.js"></script></body></html>

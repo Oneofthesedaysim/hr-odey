@@ -201,6 +201,19 @@ main:not(:has(.name)){padding-top:calc(var(--u)*2)}
 main:not(:has(.name)) #kind{font-size:calc(var(--t2)/1.5);white-space:nowrap;margin:-.1775em 0 calc(var(--u)*.75 - .1625em)}
 main:not(:has(.name)) #q{margin-top:-.2775em}
 @media(max-height:739px){main:not(:has(.name)){--air:calc(var(--u)*1.5)}}
+
+/* Общий каркас (29.12): строка названия и вопрос всегда на одной высоте, низ (ссылка, солнце и луна, ©) прижат к низу окна на всех экранах, включая главную и 404. */
+main:has(.name){justify-content:flex-start;padding-top:16px;padding-bottom:0}
+main:has(.name) #stage{flex:1;justify-content:center;padding-bottom:16px}
+main:has(.name) #bar{margin-top:auto;padding-bottom:8px}
+main:has(.name) #by{margin-top:0}
+main:has(.name) #home{display:block;visibility:hidden} /* место под ссылку то же, что на экранах с картами */
+.guest #next[hidden]{display:flex!important;visibility:hidden} /* расклад от друга: верх там же, где в игре */
+.guest #under{display:grid!important}
+/* Место под ответ всегда одно: три строки на телефоне, две шире. Ссылки под ним не прыгают от длины шутки. */
+#ans{display:grid;align-content:center;min-height:calc(var(--t2)*3.6);max-width:calc(var(--t2)*17);width:100%}
+@media(min-width:480px){#ans{min-height:calc(var(--t2)*2.4)}}
+@media(max-height:600px){#bar button,a#home{height:40px}#under{height:36px}#note{height:12px;line-height:12px}main:not(:has(.name)){padding-top:12px;--air:12px}}
 </style></head><body>
 <main>
 <div id="stage">
@@ -365,13 +378,13 @@ const mouse=matchMedia('(hover:hover)').matches;
 function place(){
   const e=$('stage'),a=$('ans'),B=$('bar').offsetHeight,pad=parseFloat(getComputedStyle($('stage').parentElement).paddingTop);e.style.marginTop=0;
   if($('table').hidden)return 0; // старт ставит в середину сама вёрстка
-  const rows=innerWidth<480?3:2,h=e.offsetHeight-a.offsetHeight+rows*parseFloat(getComputedStyle(a).lineHeight);
+  const h=e.offsetHeight; // место под ответ уже занято min-height
   const free=H-pad-B-h,view=$('low').offsetTop-e.offsetTop+50; // вопрос, карты и подсказка
   e.style.marginTop=Math.round(Math.max(0,Math.min(free-8,H*.47-view/2-pad)))+'px';return free;
 }
 function size(){H=innerHeight;fitted=innerWidth;document.documentElement.style.setProperty('--H',H+'px');document.documentElement.style.setProperty('--u',Math.round(Math.min(26,H*.024))+'px')}
 function fit(){
-  size();const box=$('cards');if(!box.children.length||!box.offsetWidth){place();return}
+  size();fitAns();const box=$('cards');if(!box.children.length||!box.offsetWidth){place();return}
   box.style.cssText='';box.classList.add('still');
   const air=parseFloat(getComputedStyle(box).marginTop),r=box.getBoundingClientRect(),W=Math.min(r.width,600),gap=Math.round(Math.min(18,Math.max(5,innerWidth*.018)));
   let w=Math.floor((W-2*gap)/3);
@@ -379,7 +392,7 @@ function fit(){
   const grid=()=>{box.style.cssText=`grid-template-columns:repeat(3,${w}px);gap:${gap}px;padding-left:${Math.round(r.left+(r.width-3*w-2*gap)/2)-r.left}px`};
   grid();const free=place();
   // На невысоком экране карты в ряду чуть меньше, чтобы ответ и кнопки поместились без прокрутки.
-  if(free<0){w=Math.max(Math.min(w,92),Math.floor(w+(free-1)*120/206));grid();place()}
+  if(free<0){w=Math.max(Math.min(w,innerHeight<600?74:92),Math.floor(w+(free-1)*120/206));grid();place()}
   const y=box.getBoundingClientRect().top+scrollY,top=Math.ceil(y);
   // Насколько крупнее открывается карта и на сколько её сдвинуть к середине.
   const big=Math.round(Math.max(w,Math.min(W*.72,Math.max(270,w*1.38),(H-top+10-$('bar').offsetHeight-8)*120/206)));
@@ -392,6 +405,9 @@ function fit(){
 }
 // На телефоне высота окна меняется, когда прячется панель браузера: карты от этого двигаться не должны.
 addEventListener('resize',()=>{if(innerWidth!==fitted||mouse&&innerHeight!==H)fit()});
+// Шутка длиннее отведённого места набирается чуть мельче: ссылки и низ стоят.
+function fitAns(){const a=$('ans'),rows=innerWidth<480?3:2;a.style.fontSize='';if(!a.textContent)return;let f=parseFloat(getComputedStyle(a).fontSize);const h=()=>{const r=document.createRange();r.selectNodeContents(a);return r.getBoundingClientRect().height};while(h()>rows*f*1.2+4&&f>18)a.style.fontSize=--f+'px'}
+new MutationObserver(fitAns).observe($('ans'),{childList:true,characterData:true,subtree:true});
 addEventListener('touchstart',()=>{},{passive:true}); // без этого Safari на айфоне не показывает отклик на нажатие
 // Зрачок следит за курсором: на старте у глаза над названием, в раскладе у карты, которую пора открыть.
 let mx=null,my=0,looking=0;const eye=$('eye');
@@ -426,6 +442,8 @@ function table(){
   $('cards').innerHTML=[1,2,3].map(n=>`<div class="slot"><button class="card off" disabled aria-label="Закрытая карта ${n}"><span class="lift"><span class="flip"><span class="side back">${BACK}</span><span class="side face"></span></span></span></button></div>`).join('');
   $('cards').classList.remove('bye','done');fit();return [...document.querySelectorAll('.card')];
 }
+const HOME=new URL(ASK>=0||document.documentElement.dataset.spread?'../':'./',location.href).pathname,MAINTITLE='Эйчародей: шуточное Таро про поиск работы',OWNTITLE=document.title;
+const step=(s,url,replace)=>History.prototype[replace?'replaceState':'pushState'].call(history,{s},'',url);
 function menu(){
   left();landed=false;run++;game=null;$('cards').innerHTML='';$('q').textContent=HELLO;$('q').className='name';$('table').hidden=true;$('low').classList.add('pre');$('menu').hidden=false;scrollTo(0,0);fit();
 }
@@ -533,7 +551,11 @@ $('again').addEventListener('click',()=>{if(!game)return;track('again');start(ga
 $('tg').addEventListener('click',()=>track('share',{how:'telegram',s:game.u,g:chain}));$('by').addEventListener('click',()=>track('copyright'));
 $('send').addEventListener('click',share);$('copy').addEventListener('click',copy);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('under').classList.contains('sharing')){closeShare();$('send').focus()}});
-$('home').addEventListener('click',()=>{track('home');menu()});
+$('home').addEventListener('click',()=>{track('home');if(location.pathname!==HOME||history.state?.s!==-1)step(-1,HOME);document.title=MAINTITLE;menu()});
+addEventListener('popstate',e=>{e.stopImmediatePropagation();if(GUEST)return; // счётчик слушает popstate позже: переход назад не считается просмотром
+const s=e.state?.s??-1;document.title=location.pathname===HOME?MAINTITLE:OWNTITLE;closeShare();s>=0?start(s):menu()});
+// Вернулся «Назад» из памяти браузера: тему могли сменить на другой странице.
+addEventListener('pageshow',e=>{if(!e.persisted)return;let o=null;try{o=localStorage.getItem('cards-theme')}catch{}if(o)theme(o==='night')});
 $('theme').addEventListener('click',e=>{
   e.stopPropagation(); // раскрытая карта не закрывается, расклад идёт дальше
   const night=!document.documentElement.classList.contains('night'),e0=document.documentElement;
@@ -541,10 +563,11 @@ $('theme').addEventListener('click',e=>{
   setTimeout(()=>e0.classList.remove('swap'),60);
   try{localStorage.setItem('cards-theme',night?'night':'day')}catch{}track('theme',{to:night?'night':'day'});
 });
-$('ask').replaceChildren(...QS.map((q,i)=>{const b=document.createElement('button');b.className='b';b.id='q'+i;b.textContent=q;b.addEventListener('click',()=>{track('ask',{q:i+1});start(i)});return b}));
+$('ask').replaceChildren(...QS.map((q,i)=>{const b=document.createElement('button');b.className='b';b.id='q'+i;b.textContent=q;b.addEventListener('click',()=>{track('ask',{q:i+1});step(i,location.href);start(i)});return b}));
 theme(document.documentElement.classList.contains('night'));
 if(!mem('taro-from')){mem('taro-from','1');track('from',{from:from(),back:Object.keys(st.seen).length?1:0,scr:screen.width+'×'+screen.height,in:ASK>=0?'q'+(ASK+1):document.documentElement.dataset.spread?'spread':'main'}) /* экран нужен статистике, чтобы отсеивать роботов */}
 const GUEST=SPREADS.find(s=>s.u===document.documentElement.dataset.spread);
+if(!GUEST)step(ASK,location.href,true);
 if(GUEST)guest(GUEST);else if(ASK>=0)start(ASK);else fit();
 start0();
 }
