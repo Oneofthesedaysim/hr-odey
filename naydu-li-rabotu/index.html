@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru" data-ask="0"><head><meta charset="utf-8">
+<title>Когда я найду работу? Найду ли в ближайшее время? Шуточное Таро</title>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Эйчародей">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Найду ли я работу?">
+<meta property="og:description" content="Рекрутер промолчит, но будут знаки">
+<meta property="og:url" content="https://hr-odey.com/naydu-li-rabotu/">
+<meta property="og:image" content="https://hr-odey.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Шуточный расклад Таро на вопрос «Найду ли я работу в ближайшее время?». Открой три карты и узнай, когда найдёшь работу. Рекрутер промолчит, но будут знаки">
+<link rel="canonical" href="https://hr-odey.com/naydu-li-rabotu/">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Эйчародей">
+<script>try{const q=new URLSearchParams(location.search),me=q.get('me');if(me){me==='1'||me==='2'?localStorage.setItem('taro-me',me):localStorage.removeItem('taro-me');q.delete('me');history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}window.taroMe=localStorage.getItem('taro-me')}catch{}</script>
+<script defer id="counter" src="https://cloud.umami.is/script.js" data-website-id="d879dfbc-d433-439b-9960-69f860520cb7" data-domains="hr-odey.com"></script>
+<script>
+// Поломки у людей: taro-error, текст ошибки браузера и строка, не больше трёх за заход. Стоит до игры, чтобы поймать и её.
+{let n=0;const was=new Set,send=m=>{m=m.slice(0,140);if(window.taroMe||n>2||was.has(m))return;n++;was.add(m);const go=()=>{try{umami.track('taro-error',{m})}catch{}};window.umami?go():document.getElementById('counter')?.addEventListener('load',go)};
+addEventListener('error',e=>{const t=e.target;if(t&&t!==window&&t.src){if(t.id!=='counter')send('не загрузился '+t.src.split('/').pop().split('?')[0])}else if((e.filename||'').startsWith(location.origin))send(e.message+' @'+e.lineno+':'+e.colno)},true);
+addEventListener('unhandledrejection',e=>{const r=e.reason,k=String(r?.stack||'');if(k.includes(location.origin))send('promise '+(r.message||r))})}
+</script>
+<script>if(window.taroMe)document.getElementById('counter').dataset.autoTrack='false'</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#efece4">
+<script>
+// Тема ставится до первой отрисовки, чтобы ночью не мелькал белый экран: выбор человека, а без него тема телефона.
+function theme(night){
+  const e=document.documentElement;e.classList.toggle('night',night);e.classList.toggle('mix',night);
+  document.getElementById('theme')?.setAttribute('aria-checked',night);
+  document.querySelector('meta[name=theme-color]').content=night?'#100a24':'#efece4';
+}
+{const dark=matchMedia('(prefers-color-scheme:dark)');let own=null;
+try{own=localStorage.getItem('cards-theme')}catch{}
+theme(own?own==='night':dark.matches);
+dark.addEventListener('change',e=>{let o=null;try{o=localStorage.getItem('cards-theme')}catch{}if(!o)theme(e.matches)})}
+</script>
+<style>
+/* macOS утолщает светлые буквы на тёмном: без этого ночью шрифт выглядит полужирным. */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+:root{color-scheme:light;--ink:#1b1a19;--sun:#ffd23f;
+  /* Четыре кегля: название, вопрос и ответ, действие, служебное. Отступы кратны 8: --s внутри группы, --air между группами. */
+  --t1:clamp(56px,16vw,88px);--t2:clamp(24px,6.6vw,34px);--t3:clamp(18px,5vw,24px);--t4:16px;
+  --edge:16px;--s:16px;--air:32px;--line:.7px solid var(--ink);--paper:#efece4}
+@media(min-width:600px){:root{--edge:24px}}
+@media(min-height:740px){:root{--air:40px}}
+@media(min-height:900px){:root{--air:56px;--s:24px}}
+:root.night{color-scheme:dark;--ink:#efe6d0;--paper:#100a24}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{background:var(--paper);scrollbar-gutter:stable;overflow-anchor:none} /* полоса прокрутки не сдвигает карты */
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.4 TarotSerif,"Times New Roman",serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+/* Высоту окна и отступ сверху ставит place(): блок стоит чуть выше середины. Переключатель темы всегда последний в потоке и ничего не перекрывает. */
+main{min-height:var(--H,100vh);max-width:720px;margin:0 auto;position:relative;padding:var(--edge) 10px 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+h1{font-weight:400;font-size:var(--t2);line-height:1.2;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+
+#stage{width:100%;display:flex;flex-direction:column;align-items:center}
+/* Низ одним блоком по общей оси: «Другой вопрос», переключатель темы, копирайт. Место под ссылку занято всегда, переключатель не сдвигается. */
+#bar{margin-top:auto;flex:none;width:100%;display:flex;flex-direction:column;align-items:center;font-size:var(--t4);padding-bottom:8px}
+#bar button{height:44px;border:0;background:none;white-space:nowrap}
+#home{padding:0 16px;font-size:var(--t3)!important}
+main:has(.name) #home{display:none}
+#by{display:flex;align-items:center;height:28px;padding:0 12px;font-size:14px;color:inherit;text-decoration:none;white-space:nowrap;opacity:.75}
+@media(hover:hover){#by:hover{opacity:1;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
+/* Солнце и луна рядом: знак текущей темы жёлтый (ночью без светлой обводки, как на картах), второй только контуром. Нажимается вся полоса, не только рисунок. */
+#theme{display:flex;align-items:center;gap:14px;padding:0 20px}
+#theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+:root:not(.night) .sun .on,.night .moon .on{fill:var(--sun)}.night .moon .on{stroke:var(--sun)}
+#theme:active svg{transform:scale(.86)}
+@media(hover:hover){#theme:hover .sun{transform:rotate(45deg) scale(1.1)}#theme:hover .moon{transform:rotate(-16deg) scale(1.1)}}
+#ask{margin-top:calc(var(--air) + var(--s))}
+#menu{width:100%;display:flex;flex-direction:column;align-items:center}
+/* Глаз с рубашки над названием: смотрит за мышкой и пальцем, сам изредка моргает и косится на вопросы. */
+#eye{display:block;width:clamp(64px,12.5vh,112px);height:auto;margin:0 0 10px;fill:none;stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#eye:has(~h1:not(.name)){display:none}
+#eye .sun{fill:var(--sun)}#eye .white{fill:#fbfaf6}#eye .pup{fill:var(--ink);stroke:none;transform:translate(var(--px,0),var(--py,0));transition:transform .16s ease-out}
+#eye.idle .pup{transition-duration:.45s}
+.night #eye .sun,.night #eye .white{stroke:var(--paper)}.night #eye .white{fill:var(--ink)}.night #eye .pup{fill:var(--paper)}
+#eye.shut .lid{animation:blink .3s ease-in-out}
+/* Просветы между буквами на старте растут сверху вниз: дескриптор, название, слоган, вопросы. Мерить gaps.js. */
+#kind{margin:0 0 8px;font-size:var(--t4);line-height:1.25}
+#kind:has(+h1:not(.name)){display:none}
+h1.name{font-size:var(--t1);line-height:1}
+#tag{margin:32px 0 0;font-size:var(--t2);line-height:1.2}
+/* Вопросы и действия: полосы во всю ширину, между ними та же тонкая линия, что на карте. Жёлтый только на картах. */
+.list{width:100%;max-width:480px;padding:0 10px}
+.b{display:block;width:100%;min-height:56px;padding:12px 0;border:0;background:none;font-size:var(--t3);line-height:1.2}
+.b+.b{border-top:var(--line)}
+#ask .b{min-height:clamp(56px,9vh,72px)}
+/* наведение только для мыши: на телефоне оно залипает после касания */
+@media(hover:hover){.b:hover,.b:active,.v:hover,#home:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
+
+#table{width:100%;display:flex;flex-direction:column;align-items:center}
+/* Подсказка стоит там, где потом появится ответ: место под картами не пустует, карты не двигаются. */
+#hint{position:absolute;left:0;right:0;top:var(--air);margin:0;font-size:var(--t3);line-height:1.2}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.8vw,18px);width:100%;max-width:700px;margin-top:var(--air);position:relative;transition:opacity .22s}
+#cards.bye{opacity:0}
+#cards.still .card{transition:none}
+.slot{aspect-ratio:120/206;position:relative}
+/* Карта нарисована крупно и уменьшена в ряду: при увеличении она остаётся чёткой. */
+.card{position:absolute;left:0;top:0;width:calc(100%*var(--k));aspect-ratio:120/206;padding:0;border:0;background:none;transform-origin:0 0;transform:translate(0,0) scale(calc(1/var(--k)));z-index:0;transition:transform .75s cubic-bezier(.5,0,.2,1),opacity .5s,z-index .75s linear;border-radius:7.5%/4.4%}
+.card.off{opacity:0;transform:translate(0,-26px) scale(calc(1/var(--k)))}
+/* Выбранная карта выходит вперёд и чуть вверх, две другие отступают за неё: их верхний край ниже. */
+.card.big{z-index:6;transform:translate(var(--dx),-10px) scale(1);transition:transform .75s cubic-bezier(.5,0,.2,1),z-index 0s}
+#cards:has(.big) .card:not(.big){transform:translate(calc(4%/var(--k) + var(--in,0px)),clamp(22px,7vw,34px)) scale(calc(.92/var(--k)))}
+.card{cursor:default}
+.turn,.look,.done .card{cursor:pointer}
+.card:disabled{pointer-events:none}
+/* Отклик на мышь, клавиатуру и нажатие живёт на отдельном слое: выезду и повороту он не мешает. */
+.lift{display:block;width:100%;height:100%;transition:transform .34s cubic-bezier(.4,0,.25,1)}
+.big .lift{transition:transform .75s cubic-bezier(.5,0,.2,1)}
+.card:not(.big):focus-visible .lift{transform:translateY(calc(-5px*var(--k)))}
+.turn:not(.big):focus-visible .lift{transform:translateY(calc(-11px*var(--k)))}
+@media(hover:hover){
+#cards:not(:has(.big)) .slot:hover .lift{transform:translateY(calc(-5px*var(--k)))}
+#cards:not(:has(.big)) .slot:hover .turn .lift{transform:translateY(calc(-11px*var(--k)))}
+}
+#cards .slot .turn:active .lift,#cards.done .slot .card:not(.big):active .lift{transform:scale(.96);transition-duration:.09s}
+.pup{transition:transform .16s ease-out}
+.turn .pup{transform:translate(var(--px,0),var(--py,0))}
+.flip{display:block;width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.45,0,.2,1)}
+.open .flip{transform:rotateY(180deg)}
+.side{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.side svg{display:block;width:100%;height:100%}
+.face{transform:rotateY(180deg)}
+/* Перед разворотом: карта поднимается рубашкой вверх, лучи проворачиваются, глаз моргает. */
+.rays,.eye{transform-box:view-box;transform-origin:60px 103px}
+.wake .rays{animation:spin 1.9s cubic-bezier(.4,0,.3,1) both}
+.wake .eye{animation:blink .36s .55s ease-in-out both}
+@keyframes spin{to{transform:rotate(60deg)}}
+@keyframes blink{50%{transform:scaleY(.05)}}
+/* Карта, которую пора открыть, желтеет, но не двигается. */
+.back .frame{fill:var(--c);transition:fill .45s}
+.swap .frame{transition:none} /* при смене темы всё меняется разом */
+.turn .back .frame{fill:var(--sun)}
+.night .turn .back .tc{--i:var(--d)}
+
+#low{position:relative;width:100%;padding:var(--air) 8px 0;display:flex;flex-direction:column;align-items:center}
+#ans{margin:0;font-size:var(--t2);line-height:1.2;max-width:17em;text-wrap:balance;animation:up .8s both}
+/* Место под ответ занято с самого начала: страница не меняет высоту, когда он появляется. */
+#low.pre>:not(#hint){visibility:hidden;animation:none}
+.row{display:flex;justify-content:center;align-items:center;animation:up .6s .9s both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+/* «Ещё расклад» и «Отправить другу» равны: стоят рядом, между ними та же тонкая линия. */
+#next{display:flex;justify-content:center;margin-top:var(--s);animation:up .6s .9s both}
+#next .b{width:auto;min-height:48px;padding:0 clamp(12px,4vw,24px);border:0;position:relative}
+#next .b+.b::before{content:"";position:absolute;left:0;top:12px;bottom:12px;border-left:var(--line)}
+/* Меню отправки встаёт на заранее занятое место под ссылками: ничего не двигается и не перекрывается. */
+#under{display:grid;height:44px;margin-top:0;font-size:var(--t4)}
+#under>*{grid-area:1/1}
+#share{visibility:hidden;animation:none}
+.sharing #share{visibility:visible;animation:up .3s both}
+.sharing #votes{visibility:hidden}
+.guest #votes{display:none}
+.v{display:flex;align-items:center;min-height:44px;padding:0 clamp(7px,2.6vw,14px);border:0;background:none;color:inherit;text-decoration:none;white-space:nowrap}
+#note{margin:0;height:18px;font-size:14px;line-height:18px;white-space:nowrap}
+.fresh .card,.fresh .flip{transition:none} /* присланный расклад появляется сразу открытым */
+/* Присланный расклад: главный шаг стоит на месте «Другого вопроса», кегль действия и подчёркивание отделяют его от ответа. */
+a#home{display:flex;align-items:center;height:44px;color:inherit;text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+@media(hover:hover){a#home:hover{text-decoration-thickness:2px}}
+/* выбранная оценка на жёлтом: подчёркивание значит «можно нажать» */
+.v[aria-pressed=true]{color:#1b1a19;text-decoration:none!important;background:linear-gradient(var(--sun),var(--sun)) center/100% 28px no-repeat}
+.v[aria-pressed=true]~.v,.v:has(~.v[aria-pressed=true]){opacity:.45}
+/* Без мышки подчёркнут любой текст, который нажимается, одним стилем; под пальцем линия толще, строка поджимается. */
+@media(hover:none),(pointer:coarse){
+.b,.v,#bar #home,#by{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em;text-decoration-skip-ink:none;transition:transform .12s}
+.b+.b{border-top-color:transparent}#next .b+.b::before{display:none} /* линия только там, где нажимают */
+.b:active,.v:active,#bar #home:active,#by:active{text-decoration-thickness:3px;transform:scale(.95)}
+}
+@media(min-width:700px) and (max-height:760px){:root{--t2:28px;--t3:20px}}
+/* Невысокое окно: старт сжимается весь, порядок просветов тот же, вопросы видны без прокрутки. */
+@media(max-height:662px){#eye{width:58px}#tag{margin-top:24px}#ask{margin-top:26px}#ask .b{min-height:48px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<div id="stage">
+<svg id="eye" viewBox="-48 -48 96 96" aria-hidden="true"><path class="ray" d="M39.0 0.0L47.0 0.0M37.7 10.1L41.5 11.1M33.8 19.5L40.7 23.5M27.6 27.6L30.4 30.4M19.5 33.8L23.5 40.7M10.1 37.7L11.1 41.5M0.0 39.0L0.0 47.0M-10.1 37.7L-11.1 41.5M-19.5 33.8L-23.5 40.7M-27.6 27.6L-30.4 30.4M-33.8 19.5L-40.7 23.5M-37.7 10.1L-41.5 11.1M-39.0 0.0L-47.0 0.0M-37.7 -10.1L-41.5 -11.1M-33.8 -19.5L-40.7 -23.5M-27.6 -27.6L-30.4 -30.4M-19.5 -33.8L-23.5 -40.7M-10.1 -37.7L-11.1 -41.5M-0.0 -39.0L-0.0 -47.0M10.1 -37.7L11.1 -41.5M19.5 -33.8L23.5 -40.7M27.6 -27.6L30.4 -30.4M33.8 -19.5L40.7 -23.5M37.7 -10.1L41.5 -11.1"/><circle class="sun" r="33"/><g class="lid"><path class="white" d="M-26 0Q0 -25 26 0Q0 25 -26 0Z"/><circle class="pup" r="8"/></g></svg>
+<p id="kind">Карьерное Таро</p>
+<h1 id="q">Найду ли я работу?</h1>
+<div id="menu" hidden><p id="tag">Рекрутер промолчит,<br>но будут знаки</p><div class="list" id="ask"></div></div>
+<div id="table">
+<div id="cards"></div>
+<div id="low" class="pre">
+<p id="hint" role="status"></p>
+<p id="ans" aria-live="polite"></p>
+<div id="next"><button class="b" id="again">Ещё расклад</button><button class="b" id="send" aria-expanded="false" aria-controls="share">Отправить другу</button></div>
+<div id="under"><div class="row" id="votes" hidden><button class="v" id="fun" aria-pressed="false">смешно</button><button class="v" id="okay" aria-pressed="false">приемлемо</button><button class="v" id="miss" aria-pressed="false">мимо</button></div>
+<div class="row" id="share"><a class="v" id="tg" target="_blank" rel="noopener">Telegram</a><button class="v" id="copy"></button></div></div>
+<p id="note" role="status"></p>
+</div></div>
+</div>
+<div id="bar"><button id="home">Задать другой вопрос</button><button id="theme" role="switch" aria-label="Ночная тема"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle class="on" cx="12" cy="12" r="4.500"/><path d="M12 2.500V4.500M12 19.500V21.500M2.500 12H4.500M19.500 12H21.500M5.300 5.300L6.700 6.700M17.300 17.300L18.700 18.700M5.300 18.700L6.700 17.300M17.300 6.700L18.700 5.300"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M16.500 4.500A8.500 8.500 0 1 0 16.500 19.500A9.500 9.500 0 0 1 16.500 4.500Z"/></svg></button><a id="by" href="https://alexeypopkov.com/ru/?utm_source=taro&amp;utm_medium=game&amp;utm_content=copyright" target="_blank" rel="noopener">© Alexey Popkov</a></div>
+</main>
+<script src="../deck.js"></script>
+<script>
+{
+// Рисунки карт целиком в deck.js: чтобы сменить их, достаточно заменить этот файл.
+// Готовые расклады: номер вопроса, три карты по порядку, ответ. id не менять: по нему помним, что уже выпадало.
+const QS=['Найду ли я работу?','Почему мне не отвечают?','Что меня ждёт дальше?'];
+const SPREADS=[
+{"id": "22gbhb", "u": "22gbhb", "q": 2, "cards": ["Тысяча откликов", "Вы приняты", "Незнакомый номер"], "a": "Теперь позвонят остальные девятьсот девяносто девять компаний.", "top": 1},
+{"id": "2kzxdm", "u": "2kzxdm", "q": 1, "cards": ["Прочитали и молчат", "Вас не слышно", "Через 5 лет"], "a": "Рекрутер играет в молчанку. Пока ведёт."},
+{"id": "2pj77x", "u": "2pj77x", "q": 1, "cards": ["Немного о себе", "Мы дадим обратную связь", "Дружный коллектив"], "a": "Самое интересное о тебе написали в чате, где тебя нет.", "top": 2},
+{"id": "2snjwg", "u": "2snjwg", "q": 0, "cards": ["Вы приняты", "Дружный коллектив", "Всё ещё в поиске"], "a": "Возьмут, и коллектив тебе понравится. Через месяц будете искать работу вместе."},
+{"id": "445xzm", "u": "445xzm", "q": 2, "cards": ["Динамично развивающаяся", "Через 5 лет", "Всё ещё в поиске"], "a": "Стабильность.", "p": 1},
+{"id": "453d49", "u": "453d49", "q": 1, "cards": ["Созвонимся?", "Вас не слышно", "Мы дадим обратную связь"], "a": "Тебе всё подробно объяснили, просто с выключенным микрофоном."},
+{"id": "4kmz3p", "u": "4kmz3p", "q": 0, "cards": ["Найду за две недели", "Можно без опыта", "Курьер"], "a": "Хоть завтра. Но ты же хочешь по специальности.", "top": 2},
+{"id": "4pcpz3", "u": "4pcpz3", "q": 2, "cards": ["Вы в финале", "Небольшое тестовое", "Вакансия в архиве"], "a": "Победа. Ты пройдёшь все этапы, а вакансия не доживёт.", "w": 1},
+{"id": "4r7p4x", "u": "4r7p4x", "q": 2, "cards": ["Стрессоустойчивость", "Вас проверяют", "Паническая атака"], "a": "Проверят, кто из вас стрессоустойчивее. Рекрутер сдастся первым."},
+{"id": "4sghx3", "u": "4sghx3", "q": 1, "cards": ["Вы для нас слишком хороши", "Выбрали другого", "Прочитали и молчат"], "a": "Им неловко признаться, что взяли кого попроще.", "top": 1},
+{"id": "4w766r", "u": "4w766r", "q": 0, "cards": ["Кадровый резерв", "Через 5 лет", "Мы вам перезвоним"], "a": "Номер лучше не менять.", "top": 1},
+{"id": "5gq466", "u": "5gq466", "q": 1, "cards": ["Пропавший рекрутер", "Удалёнка", "Вас не слышно"], "a": "Рекрутер на удалёнке. Связь там ловит только на крыше."},
+{"id": "5njww7", "u": "5njww7", "q": 1, "cards": ["Давайте после праздников", "Через 5 лет", "Мы вам перезвоним"], "a": "Умеют же люди отмечать.", "top": 1},
+{"id": "5w45pn", "u": "5w45pn", "q": 2, "cards": ["Потолка нет", "Давайте после праздников", "Мы вам перезвоним"], "a": "Судя по картам, тебя ждёт не работа, а ремонт.", "top": 1},
+{"id": "6bcjqn", "u": "6bcjqn", "q": 2, "cards": ["Оффер", "Потолка нет", "Паническая атака"], "a": "Зарплата без потолка. Про пол тоже стоит спросить."},
+{"id": "6kf73c", "u": "6kf73c", "q": 0, "cards": ["Кадровый резерв", "Всё ещё в поиске", "Мы вам перезвоним"], "a": "Вот-вот. Перед тобой в резерве всего один человек, он там с 2009 года.", "top": 1, "w": 1},
+{"id": "74wpwx", "u": "74wpwx", "q": 1, "cards": ["Небольшое тестовое", "Прочитали и молчат", "Вас повысят"], "a": "За твоё тестовое там уже кого-то повысили.", "top": 1},
+{"id": "7hnbgk", "u": "7hnbgk", "q": 1, "cards": ["Немного о себе", "Прочитали и молчат", "Пропавший рекрутер"], "a": "Молчание — знак согласия.", "p": 1},
+{"id": "83m5dc", "u": "83m5dc", "q": 0, "cards": ["Работа мечты", "Вы в финале", "Выбрали другого"], "a": "Как только у директора закончатся племянники.", "top": 1},
+{"id": "8gwjnt", "u": "8gwjnt", "q": 1, "cards": ["Тысяча откликов", "Мы дадим обратную связь", "Через 5 лет"], "a": "Отвечают всем по алфавиту. Уже дошли до буквы «Б».", "top": 1},
+{"id": "bfvq5q", "u": "bfvq5q", "q": 0, "cards": ["Вы в финале", "Давайте после праздников", "Всё ещё в поиске"], "a": "Сразу после праздников. Каких именно, карты не уточнили.", "top": 2},
+{"id": "bvxkwb", "u": "bvxkwb", "q": 0, "cards": ["Тысяча откликов", "Сопроводительное", "Давайте после праздников"], "a": "Скоро. Твоё письмо уже дочитали до слова «здравствуйте».", "top": 1, "w": 1},
+{"id": "d26r9j", "u": "d26r9j", "q": 0, "cards": ["Вы в финале", "Вас проверяют", "Прочитали и молчат"], "a": "Скоро. Проверяют твои соцсети и не могут оторваться.", "top": 1, "w": 1},
+{"id": "d9vs3n", "u": "d9vs3n", "q": 2, "cards": ["Всё ещё в поиске", "Вы приняты", "Паническая атака"], "a": "Искать работу было как-то спокойнее.", "top": 1},
+{"id": "dgqz5w", "u": "dgqz5w", "q": 1, "cards": ["Динамично развивающаяся", "Потолка нет", "Вакансия в архиве"], "a": "Развивались так динамично, что пробили потолок и закрылись."},
+{"id": "dj986r", "u": "dj986r", "q": 0, "cards": ["Работа мечты", "Вы нам очень понравились, но…", "Курьер"], "a": "В офис мечты попадёшь уже сегодня. С двумя пиццами.", "top": 1},
+{"id": "fmjwmn", "u": "fmjwmn", "q": 0, "cards": ["Найду за две недели", "Тысяча откликов", "Вы приняты"], "a": "Две недели считаются с последнего отклика.", "top": 1},
+{"id": "fr7f6c", "u": "fr7f6c", "q": 2, "cards": ["Оффер", "Паническая атака", "Мы вам перезвоним"], "a": "На этот раз перезвонить обещаешь ты.", "top": 1},
+{"id": "g8z2kb", "u": "g8z2kb", "q": 1, "cards": ["Вы нам очень понравились, но…", "Кадровый резерв", "Пропавший рекрутер"], "a": "Тебя берегут. Где сам кадровый резерв, не знает никто.", "w": 1},
+{"id": "gdth9t", "u": "gdth9t", "q": 1, "cards": ["Тысяча откликов", "Вакансия в архиве", "Прочитали и молчат"], "a": "В компании уже забыли, кого искали."},
+{"id": "hhkzpn", "u": "hhkzpn", "q": 2, "cards": ["Вы нам очень понравились, но…", "Выбрали другого", "Мы вам перезвоним"], "a": "Главное, что вы останетесь друзьями.", "p": 1},
+{"id": "hwp5m7", "u": "hwp5m7", "q": 0, "cards": ["Выбрали другого", "Испытательный срок", "Мы вам перезвоним"], "a": "Скоро. Тот, другой, уже начинает понимать, куда попал.", "top": 2, "w": 1},
+{"id": "hzfr4g", "u": "hzfr4g", "q": 0, "cards": ["Небольшое тестовое", "Испытательный срок", "Дружный коллектив"], "a": "Ты уже третий месяц там работаешь. Они называют это тестовым.", "top": 1},
+{"id": "kbd4bf", "u": "kbd4bf", "q": 0, "cards": ["Прочитали и молчат", "Стрессоустойчивость", "Мы вам перезвоним"], "a": "Два месяца тишины были проверкой на стресс.", "top": 1},
+{"id": "kqmsx6", "u": "kqmsx6", "q": 0, "cards": ["Тысяча откликов", "Вы в финале", "Выбрали другого"], "a": "Главное не победа, а участие.", "top": 1, "p": 1},
+{"id": "mhd7br", "u": "mhd7br", "q": 2, "cards": ["Вы приняты", "Дружный коллектив", "Паническая атака"], "a": "В ящике стола найдёшь записку: «Беги». Почерк директора.", "top": 2},
+{"id": "mq76gn", "u": "mq76gn", "q": 2, "cards": ["Дружный коллектив", "Гибкий график", "Паническая атака"], "a": "Добро пожаловать в семью.", "p": 1},
+{"id": "n57sr5", "u": "n57sr5", "q": 1, "cards": ["Мы вам перезвоним", "Гибкий график", "Через 5 лет"], "a": "Ваш звонок очень важен для нас.", "p": 1},
+{"id": "n6mhk3", "u": "n6mhk3", "q": 0, "cards": ["Вакансия в архиве", "Через 5 лет", "Мы вам перезвоним"], "a": "Её как раз раскопали археологи.", "top": 1},
+{"id": "nmw9hk", "u": "nmw9hk", "q": 1, "cards": ["Работа мечты", "Тысяча откликов", "Прочитали и молчат"], "a": "Мечты сбываются.", "top": 1, "p": 1},
+{"id": "p7htjp", "u": "p7htjp", "q": 1, "cards": ["Оффер", "Курьер", "Незнакомый номер"], "a": "Оффер выслали с курьером. Это его звонки ты сбрасываешь."},
+{"id": "pqb5ns", "u": "pqb5ns", "q": 0, "cards": ["Найду за две недели", "Испытательный срок", "Выбрали другого"], "a": "Найдёшь. И так каждые две недели.", "top": 1, "w": 1},
+{"id": "psnq7c", "u": "psnq7c", "q": 0, "cards": ["Найду за две недели", "Через 5 лет", "Всё ещё в поиске"], "a": "Кто ищет, тот всегда найдёт.", "top": 1, "p": 1},
+{"id": "q3bzhk", "u": "q3bzhk", "q": 1, "cards": ["Мы дадим обратную связь", "Пропавший рекрутер", "Всё ещё в поиске"], "a": "Рекрутер третий месяц подбирает слова, чтобы тебя не обидеть.", "top": 1},
+{"id": "qj262n", "u": "qj262n", "q": 1, "cards": ["Пропавший рекрутер", "Вас повысят", "Мы вам перезвоним"], "a": "Рекрутера повысили за умение не перезванивать.", "top": 1},
+{"id": "r3fttm", "u": "r3fttm", "q": 2, "cards": ["Можно без опыта", "Небольшое тестовое", "Выбрали другого"], "a": "Бесценный опыт.", "top": 1, "p": 1},
+{"id": "rtfdrf", "u": "rtfdrf", "q": 2, "cards": ["Немного о себе", "Вы для нас слишком хороши", "Вы нам очень понравились, но…"], "a": "Отказ, но такой тёплый, что ты ещё и спасибо скажешь.", "top": 1},
+{"id": "s3z4v8", "u": "s3z4v8", "q": 2, "cards": ["Сопроводительное", "Вы приняты", "Паническая атака"], "a": "Теперь придётся уметь всё, что там написано.", "z": 1},
+{"id": "schxw7", "u": "schxw7", "q": 0, "cards": ["Пропавший рекрутер", "Паническая атака", "Всё ещё в поиске"], "a": "Рекрутер вчера спрашивал у карт то же самое."},
+{"id": "tdrtzz", "u": "tdrtzz", "q": 2, "cards": ["Вы в финале", "Вас повысят", "Вы нам очень понравились, но…"], "a": "Повышение. Теперь тебе откажет лично директор.", "top": 1, "w": 1},
+{"id": "twg99z", "u": "twg99z", "q": 1, "cards": ["Мы вам перезвоним", "Незнакомый номер", "Паническая атака"], "a": "Рекрутеры тоже боятся звонить незнакомым людям."},
+{"id": "v3gjkm", "u": "v3gjkm", "q": 2, "cards": ["Тысяча откликов", "Мы вам перезвоним", "Оффер"], "a": "Позвонят и скажут, что ты принят. Осталось понять куда."},
+{"id": "v3nx9d", "u": "v3nx9d", "q": 1, "cards": ["Удалёнка", "Вас проверяют", "Вакансия в архиве"], "a": "Вакансия была удалённая. Её и удалили."},
+{"id": "vfqtgt", "u": "vfqtgt", "q": 2, "cards": ["Вы приняты", "Динамично развивающаяся", "Вас повысят"], "a": "Выйдешь в понедельник. К пятнице станешь самым опытным сотрудником."},
+{"id": "vpxpqt", "u": "vpxpqt", "q": 0, "cards": ["Работа мечты", "Вы приняты", "Паническая атака"], "a": "Найдёшь работу мечты. Позже выяснится, чьей.", "top": 2},
+{"id": "w6xztd", "u": "w6xztd", "q": 1, "cards": ["Вы для нас слишком хороши", "Прочитали и молчат", "Дружный коллектив"], "a": "Твоё резюме зачитывают на планёрках, чтобы сотрудникам было стыдно.", "top": 1},
+{"id": "wf3jgg", "u": "wf3jgg", "q": 2, "cards": ["Вы в финале", "Вас не слышно", "Оффер"], "a": "Зарплату назовут в самом конце и шёпотом.", "top": 1},
+{"id": "wff99h", "u": "wff99h", "q": 2, "cards": ["Пропавший рекрутер", "Мы дадим обратную связь", "Кадровый резерв"], "a": "Рекрутер вернётся, чтобы бросить тебя официально.", "top": 1},
+{"id": "wmz3nr", "u": "wmz3nr", "q": 2, "cards": ["Всё ещё в поиске", "Мы вам перезвоним", "Незнакомый номер"], "a": "Тебе перезвонят. Ты как раз будешь в душе.", "w": 1},
+{"id": "wrxcbc", "u": "wrxcbc", "q": 2, "cards": ["Созвонимся?", "Вас не слышно", "Вы приняты"], "a": "Тебя возьмут. Ты единственный, кто никого не перебивал."},
+{"id": "x3hrjq", "u": "x3hrjq", "q": 0, "cards": ["Можно без опыта", "Вас проверяют", "Всё ещё в поиске"], "a": "Осталось набрать пять лет опыта для вакансии без опыта.", "top": 1},
+{"id": "xvz2zw", "u": "xvz2zw", "q": 2, "cards": ["Созвонимся?", "Вас проверяют", "Дружный коллектив"], "a": "Камеру попросят не выключать.", "top": 1},
+{"id": "xz8d2h", "u": "xz8d2h", "q": 2, "cards": ["Выбрали другого", "Паническая атака", "Курьер"], "a": "Лучшие события в вашей жизни у вас впереди.", "top": 1, "p": 1},
+{"id": "zhhwtd", "u": "zhhwtd", "q": 0, "cards": ["Вы приняты", "Незнакомый номер", "Всё ещё в поиске"], "a": "Она тебя уже нашла. Ты не берёшь трубку с незнакомых номеров."}
+];
+const HELLO='Эйчародей';
+// Вход сразу под вопросом (/naydu-li-rabotu/ и другие, список PAGES в build.py): 0, 1, 2 или -1. Адрес во время игры не меняется.
+const ASK=+(document.documentElement.dataset.ask??-1);let landed=ASK>=0; // landed: пришёл по такому адресу и ещё не открыл карту
+const SITE='https://hr-odey.com/'; // здесь у каждого расклада свой адрес: SITE + u + '/'
+// Учёт в Umami, без cookies и без данных о человеке: имя события и, если нужно, код расклада. Просмотр страницы Umami считает сам.
+// Каждое поле события расходует лимит тарифа, поэтому полей минимум: вопрос узнаётся по коду расклада.
+// Личный режим: hr-odey.com/?me=1 первый оценщик, ?me=2 второй, ?me=0 выключает, помнит устройство. Под ответом кнопки оценки,
+// заходы и игра не считаются, в Umami уходит только сама оценка: taro-rate, «код расклада, оценка, номер оценщика» одним полем (без номера: первый).
+const ME=window.taroMe||'',late=[];
+function track(event,data){
+  if(ME||!document.getElementById('counter'))return;
+  if(!window.umami){late.push([event,data]);return}
+  try{umami.track('taro-'+event,data)}catch{}
+}
+document.getElementById('counter')?.addEventListener('load',()=>{late.splice(0).forEach(e=>track(...e));if(ME)sendMine()});
+// Откуда человек: метка в ссылке, сайт-источник, а если приложение его не передаёт, то само приложение. Плюс был ли уже здесь. Раз за вкладку.
+const mem=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch{return null}};
+function from(){
+  const site=h=>[[/(^|\.)(facebook|fb)\./,'facebook'],[/(^|\.)instagram\./,'instagram'],[/^t\.co$|(^|\.)(twitter|x)\.com$/,'x'],[/^t\.me$|telegram/,'telegram'],[/(^|\.)vk\./,'vk'],[/(^|\.)linkedin\.|^lnkd\.in$/,'linkedin'],[/(^|\.)(google|yandex|ya|bing|duckduckgo)\./,'поиск']].find(x=>x[0].test(h))?.[1]||h;
+  const utm=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase().replace(/[^\wа-яё.-]/g,'').slice(0,24);if(utm)return utm;
+  let h='';try{h=new URL(document.referrer).hostname.toLowerCase()}catch{}
+  if(h&&h!==location.hostname)return site(h).slice(0,40);
+  const a=navigator.userAgent;
+  return /Instagram/.test(a)?'instagram':/FBA[NV]|FB_IAB/.test(a)?'facebook':/Twitter/.test(a)?'x':window.TelegramWebviewProxy||/Telegram/.test(a)?'telegram':/LinkedInApp/.test(a)?'linkedin':/VKAndroidApp|VKClient|vk_/.test(a)?'vk':/; wv\)/.test(a)?'другое приложение':'напрямую';
+}
+// Какой по счёту в цепочке: 0 пришёл сам, 1 от друга, 2 от друга друга. Число едет в отправленной ссылке (?g=1), о самих людях в нём ничего нет.
+let chain=0;{const g=new URLSearchParams(location.search).get('g');if(/^[1-9]$/.test(g||''))mem('taro-g',g);chain=+mem('taro-g')||0}
+const link=u=>SITE+u+'/?g='+Math.min(9,chain+1);
+// Живой человек, а не робот, который открыл страницу ради превью: первое касание, движение мыши, прокрутка или клавиша.
+const LIVE=['pointerdown','pointermove','touchstart','wheel','keydown'];
+function live(e){if(!e.isTrusted)return;LIVE.forEach(n=>removeEventListener(n,live));if(!mem('taro-live')){mem('taro-live','1');track('live')}}
+LIVE.forEach(n=>addEventListener(n,live,{passive:true}));
+let opened=-1,played=0,looked=false; // открыто карт в незаконченном раскладе (-1: расклада нет) и сколько раскладов досмотрели за заход
+function left(){if(opened>=0&&!(landed&&!opened))track('left',{cards:opened});opened=-1} // просто открыл страницу вопроса и ушёл: это не игра
+addEventListener('pagehide',left);
+const LOGIC='64 расклада, лучшие первыми',KEY='cards-answer-v1'+(ME==='2'?'-2':''), // у второго оценщика своя память показанного и свои оценки
+  $=i=>document.getElementById(i);
+let st={wait:[],seen:{},recent:[]}; // seen: сколько раз человек видел расклад с этим id
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={wait:s.wait||[],seen:s.seen||Object.fromEntries((s.shown||[]).map(id=>[id,1])),recent:s.recent||[],word:s.word,phrase:s.phrase}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+const seen=s=>st.seen[s.id]||0,ofQ=q=>SPREADS.filter(s=>s.q===q&&!s.old),least=q=>Math.min(...ofQ(q).map(seen));
+
+// Порядок показа. Сначала то, что человек видел реже всего: повтор возможен, только когда показаны все.
+// Из этого без карт прошлого расклада, если такие есть, и первыми самые смешные (top, сперва 2), потом остальные. Среди равных берём тот, где меньше карт
+// из четырёх последних раскладов. Ответы, которые начинаются со слова-связки (w), и известные фразы не к месту (p) подряд не идут; один расклад (z) всегда последний. При ничьей решает случай,
+// но чаще выпадают расклады с ходовыми картами: иначе они скопятся в конце и пойдут подряд.
+function deal(q){
+  const min=least(q);let a=ofQ(q).filter(s=>seen(s)===min);const only=f=>{if(a.some(f))a=a.filter(f)};
+  only(s=>!s.z);only(s=>!s.cards.some(c=>st.recent[0]?.includes(c)));only(s=>s.top===2);only(s=>s.top);only(s=>!(s.w&&st.word));only(s=>!(s.p&&st.phrase));
+  const near=s=>st.recent.reduce((n,cards,i)=>n+s.cards.filter(c=>cards.includes(c)).length*(i?1:10),0);
+  const often=s=>Math.max(...s.cards.map(c=>a.filter(x=>x.cards.includes(c)).length));
+  const m=Math.min(...a.map(near));a=a.filter(s=>near(s)===m).map(s=>[Math.random()**(1/often(s)),s]).sort((x,y)=>y[0]-x[0]);
+  const s=a[0][1];st.recent=[s.cards,...st.recent].slice(0,4);st.word=!!s.w;st.phrase=!!s.p;return s;
+}
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,T=calm?.2:1;
+const wait=ms=>new Promise(r=>setTimeout(r,ms*T));
+const ray=Array.from({length:24},(_,i)=>{const a=i*Math.PI/12,r=i%2?43:47;return `M${(60+39*Math.cos(a)).toFixed(1)} ${(103+39*Math.sin(a)).toFixed(1)}L${(60+r*Math.cos(a)).toFixed(1)} ${(103+r*Math.sin(a)).toFixed(1)}`}).join('');
+// Рубашка теми же цветами-переменными, что и карты в deck.js. Ночью линии светлые, а поверх жёлтого и белого тёмные.
+const TOP='<g style="stroke-width:1.22" transform="translate(60 30) scale(.9) translate(-60 -38.5)"><path d="M60 35.5V41.5M57 38.5H63"/>'+['','matrix(-1 0 0 1 120 0)'].map(t=>`<g transform="${t}"><path d="M46.5 34.6A4.6 4.6 0 1 0 46.5 42.4A4.3 4.3 0 0 1 46.5 34.6Z"/><g style="fill:var(--i);stroke:none"><circle cx="34.5" cy="38.5" r="1.1"/><circle cx="29.8" cy="38.5" r=".7"/></g></g>`).join('')+'</g>';
+const BACK=`<svg class="tc" viewBox="0 0 120 206" aria-hidden="true"><rect x=".5" y=".5" width="119" height="205" rx="9" style="fill:var(--c);stroke:var(--e)"/><rect class="frame" x="8" y="8" width="104" height="190" rx="4"/><g style="fill:none;stroke:var(--i);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round"><rect x="8" y="8" width="104" height="190" rx="4" style="stroke-width:.6"/><path class="rays" d="${ray}"/><circle cx="60" cy="103" r="33" style="stroke-width:calc(1.1px*var(--f)*var(--f))"/><g style="stroke:var(--d,var(--i))"><circle cx="60" cy="103" r="33" style="fill:var(--y)"/><g class="eye"><path d="M34 103Q60 78 86 103Q60 128 34 103Z" style="fill:var(--b)"/><circle class="pup" cx="60" cy="103" r="8" style="fill:var(--d,var(--i))"/></g></g>${TOP}<g transform="rotate(180 60 103)">${TOP}</g></g></svg>`;
+
+const VOTES=[...document.querySelectorAll('#votes .v')]; // записывается само слово с кнопки
+let game=null,run=0; // run: номер текущего расклада; ушёл к вопросам или начал новый, прежний останавливается
+// Размеры и место карт в целых пикселях: до движения и после него карта стоит на одной и той же точке экрана.
+let fitted=0,H=0;
+const mouse=matchMedia('(hover:hover)').matches;
+// Место блока по высоте. Старт стоит чуть выше середины окна. На столе к середине подтягиваются вопрос и карты,
+// насколько пускает место под ответ: оно занято заранее (две строки, на телефоне три), и между шагами ничего не едет.
+function place(){
+  const e=$('stage'),a=$('ans'),B=$('bar').offsetHeight,pad=parseFloat(getComputedStyle($('stage').parentElement).paddingTop);e.style.marginTop=0;
+  if($('table').hidden){e.style.marginTop=Math.round(Math.max(0,(H-e.offsetHeight)*.46-pad))+'px';return 0}
+  const rows=innerWidth<480?3:2,h=e.offsetHeight-a.offsetHeight+rows*parseFloat(getComputedStyle(a).lineHeight);
+  const free=H-pad-B-h,view=$('low').offsetTop-e.offsetTop+50; // вопрос, карты и подсказка
+  e.style.marginTop=Math.round(Math.max(0,Math.min(free-8,H*.47-view/2-pad)))+'px';return free;
+}
+function size(){H=innerHeight;fitted=innerWidth;document.documentElement.style.setProperty('--H',H+'px')}
+function fit(){
+  size();const box=$('cards');if(!box.children.length||!box.offsetWidth){place();return}
+  box.style.cssText='';box.classList.add('still');
+  const air=parseFloat(getComputedStyle(box).marginTop),r=box.getBoundingClientRect(),W=Math.min(r.width,600),gap=Math.round(Math.min(18,Math.max(5,innerWidth*.018)));
+  let w=Math.floor((W-2*gap)/3);
+  if(innerWidth>=700)w=Math.floor(Math.min((r.width-2*gap)/3,Math.max(110,H*.375*120/206))); // на компьютере карты растут вместе с окном
+  const grid=()=>{box.style.cssText=`grid-template-columns:repeat(3,${w}px);gap:${gap}px;padding-left:${Math.round(r.left+(r.width-3*w-2*gap)/2)-r.left}px`};
+  grid();const free=place();
+  // На невысоком экране карты в ряду чуть меньше, чтобы ответ и кнопки поместились без прокрутки.
+  if(free<0){w=Math.max(Math.min(w,92),Math.floor(w+free*120/206));grid();place()}
+  const y=box.getBoundingClientRect().top+scrollY,top=Math.ceil(y);
+  // Насколько крупнее открывается карта и на сколько её сдвинуть к середине.
+  const big=Math.round(Math.max(w,Math.min(W*.72,Math.max(270,w*1.38),(H-top+10-$('bar').offsetHeight-8)*120/206)));
+  box.style.marginTop=air+top-y+'px';box.style.setProperty('--k',big/w);
+  // Край открытой карты не должен лечь вровень с рамкой соседней: крайние карты заходят под неё с запасом в десятую ширины.
+  const over=w*.8987-(3*w+2*gap-big)/2,tuck=Math.max(0,Math.ceil(w*.1-over));
+  [...box.children].forEach((s,i)=>s.style.setProperty('--in',(1-i)*tuck+'px'));
+  [...box.children].forEach((s,i)=>s.style.setProperty('--dx',Math.round((3*w+2*gap-big)/2)-i*(w+gap)+'px'));
+  box.offsetWidth;box.classList.remove('still');
+}
+// На телефоне высота окна меняется, когда прячется панель браузера: карты от этого двигаться не должны.
+addEventListener('resize',()=>{if(innerWidth!==fitted||mouse&&innerHeight!==H)fit()});
+addEventListener('touchstart',()=>{},{passive:true}); // без этого Safari на айфоне не показывает отклик на нажатие
+// Зрачок следит за курсором: на старте у глаза над названием, в раскладе у карты, которую пора открыть.
+let mx=null,my=0,looking=0;const eye=$('eye');
+function aim(el,to,x,y){
+  const r=el.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,d=Math.hypot(dx,dy)||1,n=Math.min(1,d/(r.width*.6));
+  to.style.setProperty('--px',(dx/d*n*11).toFixed(2)+'px');to.style.setProperty('--py',(dy/d*n*4).toFixed(2)+'px');
+}
+function look(){
+  looking=0;if(mx===null)return;const c=document.querySelector('.turn');
+  if(!$('menu').hidden){eye.classList.remove('idle');aim(eye,eye,mx,my)}else if(c)aim(c,$('cards'),mx,my);
+}
+if(mouse&&!calm)addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX;my=e.clientY;looking||=requestAnimationFrame(look)});
+// Без мышки глаз смотрит на палец, а в тишине косится на вопросы. Моргает на любом устройстве.
+if(!calm){
+  let back;const rest=ms=>{clearTimeout(back);back=setTimeout(()=>{eye.classList.add('idle');eye.style.setProperty('--px','0px');eye.style.setProperty('--py','0px')},ms)};
+  if(!mouse)for(const t of ['pointerdown','pointermove'])addEventListener(t,e=>{if($('menu').hidden)return;eye.classList.remove('idle');aim(eye,eye,e.clientX,e.clientY);rest(1200)},{passive:true});
+  eye.addEventListener('animationend',()=>eye.classList.remove('shut'));
+  let n=0;const live=()=>{
+    if(!$('menu').hidden&&!document.hidden){
+      if(!mouse&&n++%2){eye.classList.add('idle');eye.style.setProperty('--px',(Math.random()*8-4).toFixed(1)+'px');eye.style.setProperty('--py','4px');rest(1500)}
+      else eye.classList.add('shut');
+    }
+    setTimeout(live,2600+Math.random()*2600)};
+  setTimeout(live,1800);
+}
+// Ждём, пока карты действительно доедут, а не угадываем по часам: на медленном телефоне движение кончается позже.
+function settled(){
+  const a=$('cards').getAnimations?.({subtree:true}).filter(a=>a.transitionProperty==='transform'&&a.effect.target.matches('.card,.flip'))||[];
+  return Promise.race([Promise.all(a.map(x=>x.finished.catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]);
+}
+function table(){
+  $('cards').innerHTML=[1,2,3].map(n=>`<div class="slot"><button class="card off" disabled aria-label="Закрытая карта ${n}"><span class="lift"><span class="flip"><span class="side back">${BACK}</span><span class="side face"></span></span></span></button></div>`).join('');
+  $('cards').classList.remove('bye','done');fit();return [...document.querySelectorAll('.card')];
+}
+function menu(){
+  left();landed=false;run++;game=null;$('cards').innerHTML='';$('q').textContent=HELLO;$('q').className='name';$('table').hidden=true;$('low').classList.add('pre');$('menu').hidden=false;scrollTo(0,0);fit();
+}
+async function start(q){
+  const me=++run;game=null;
+  $('low').classList.add('pre');
+  if($('cards').children.length){$('cards').classList.add('bye');await wait(220);if(me!==run)return}
+  $('q').textContent=QS[q];$('q').className='';$('menu').hidden=true;$('table').hidden=false;scrollTo(0,0);
+  $('note').textContent=$('hint').textContent='';closeShare();
+  const cs=table();
+  await Promise.race([loaded,wait(2000)]);if(me!==run)return; // что уже видели на другом устройстве
+  const s=deal(q);opened=0;
+  $('ans').textContent=s.a;
+  cs.forEach((c,i)=>c.querySelector('.face').innerHTML=Tarot.svg(s.cards[i])); // рисунки готовы заранее, не во время движения
+  for(const c of cs){await wait(300);if(me!==run)return;c.classList.remove('off')}
+  await settled();await wait(120);if(me!==run)return; // надпись появляется, когда карты уже стоят
+  for(let i=0;i<3;i++){
+    const c=cs[i];c.disabled=false;c.classList.add('turn');look();
+    $('hint').textContent=['Открой первую карту','Теперь вторую','И последнюю'][i];
+    await new Promise(r=>c.addEventListener('click',r,{once:true}));
+    if(me!==run)return;
+    if(landed){landed=false;track('ask',{q:q+1})} // вопрос засчитан, когда человек открыл карту, а не когда открылась страница
+    opened=i+1;if(!played&&i<2)track('card'+opened); /* шаги первого расклада за заход, третий это done */c.classList.remove('turn');$('hint').textContent='';
+    c.setAttribute('aria-label',s.cards[i]);
+    c.classList.add('big','wake');
+    await Promise.all([wait(1050),settled()]);if(me!==run)return;
+    c.classList.add('open');
+    await Promise.all([wait(950),settled()]);if(me!==run)return;
+    // Пауза, чтобы рассмотреть. Нажатие в любом месте закрывает карту раньше.
+    c.classList.add('look');let skip;await Promise.race([wait(1100),new Promise(r=>addEventListener('click',skip=r,{once:true}))]);
+    removeEventListener('click',skip);c.classList.remove('look');if(me!==run)return;
+    c.classList.remove('big');await settled();if(me!==run)return;c.classList.remove('wake');
+  }
+  await wait(150);if(me!==run)return;
+  const before=least(q);st.seen[s.id]=seen(s)+1;keep(); // увиденным считается расклад, который дошёл до ответа
+  game={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),question:QS[q],cards:s.cards,answer:s.a,spread:s.id,logic:LOGIC,q,u:s.u};
+  $('ans').textContent=s.a;$('low').classList.remove('pre');
+  for(const b of VOTES)b.setAttribute('aria-pressed','false');
+  opened=-1;track('done',{s:s.u,n:++played});
+  if(least(q)>before)track('all',{q:q+1});
+  if(least(q)>before)game.last=$('note').textContent='Карты сказали всё. Дальше пойдут повторы.';
+  inspect(cs);
+}
+
+// Открытую карту можно рассмотреть ещё раз.
+function inspect(cs){
+  $('cards').classList.add('done');
+  cs.forEach(c=>{c.disabled=false;c.addEventListener('click',()=>{if(!looked){looked=true;track('look')}const on=!c.classList.contains('big');cs.forEach(x=>x.classList.remove('big'));c.classList.toggle('big',on)})});
+}
+
+// Отправить другу: уходит ссылка на этот расклад, картинку с картами и ответом мессенджер берёт со страницы сам.
+function closeShare(){$('under').classList.remove('sharing');$('send')?.setAttribute('aria-expanded',false)}
+function openShare(url){
+  $('tg').href='https://t.me/share/url?url='+encodeURIComponent(url);
+  $('copy').textContent='Скопировать ссылку';
+  $('under').classList.add('sharing');$('send').setAttribute('aria-expanded',true);track('share-open');
+}
+async function share(){
+  if(!game)return;if($('under').classList.contains('sharing'))return closeShare();
+  const url=link(game.u);
+  // На телефоне системное меню «Поделиться», на компьютере и там, где его нет, своё.
+  if(!mouse&&navigator.share)try{await navigator.share({title:'Эйчародей',url});track('share',{how:'phone',s:game.u,g:chain});return}catch(e){if(e.name==='AbortError'){track('share-cancel');return}}
+  openShare(url);
+}
+async function copy(){
+  const url=link(game.u);let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch{
+    const t=document.createElement('textarea');t.value=url;t.style.cssText='position:fixed;top:0;opacity:0';document.body.append(t);t.select();
+    try{ok=document.execCommand('copy')}catch{}t.remove();$('copy').focus()}
+  if(!ok)track('copy-fail');if(ok)track('share',{how:'link',s:game.u,g:chain});$('copy').textContent=ok?'Скопировано':'Не получилось';
+}
+// Расклад, который прислал друг: сразу открыт, под ним одно приглашение сыграть самому.
+function guest(s){
+  document.querySelector('main').classList.add('guest','fresh');
+  $('q').textContent=QS[s.q];$('q').className='';$('menu').hidden=true;$('table').hidden=false;$('ans').textContent=s.a;
+  $('next').hidden=true;$('home').outerHTML='<a id="home" href="../">Спросить карты самому</a>';
+  const cs=table();cs.forEach((c,i)=>{c.querySelector('.face').innerHTML=Tarot.svg(s.cards[i]);c.setAttribute('aria-label',s.cards[i]);c.classList.remove('off');c.classList.add('open')});
+  $('low').classList.remove('pre');inspect(cs);
+  if(!seen(s)){st.seen[s.id]=1;keep()}track('arrive',{s:s.u,g:chain});$('home').addEventListener('click',()=>track('self'));
+}
+
+let done;const loaded=new Promise(r=>done=r);
+async function start0(){
+  // Шрифт карт готовим заранее, чтобы подписи не сменились на ходу.
+  const font=document.fonts?.load('18px TarotSerif','Карты').catch(()=>{});
+  
+  await font;if(!$('menu').hidden||GUEST||ASK>=0)fit();done();setTimeout(()=>document.querySelector('main').classList.remove('fresh'),100);
+}
+
+function vote(v){
+  if(!game)return;game.vote=v;
+  for(const b of VOTES)b.setAttribute('aria-pressed',b.textContent===v);
+  if(ME){const r=game.u+' ';st.wait=[...st.wait.filter(w=>!w.startsWith(r)),r+v+' '+ME];keep();sendMine();return}
+  
+}
+// Счётчик могут закрыть блокировщик или связь: оценка ждёт на устройстве и уходит при следующем открытии.
+function sendMine(){
+  if(!window.umami){if(game?.vote)$('note').textContent='Сохранил, отправлю позже';return}
+  while(st.wait.length)umami.track('taro-rate',{r:st.wait.shift()});
+  keep();if(game?.vote)$('note').textContent='Записал';
+}
+for(const b of VOTES)b.addEventListener('click',()=>vote(b.textContent));
+$('votes').hidden=!ME;
+$('again').addEventListener('click',()=>{if(!game)return;track('again');start(game.q)});
+$('tg').addEventListener('click',()=>track('share',{how:'telegram',s:game.u,g:chain}));$('by').addEventListener('click',()=>track('copyright'));
+$('send').addEventListener('click',share);$('copy').addEventListener('click',copy);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('under').classList.contains('sharing')){closeShare();$('send').focus()}});
+$('home').addEventListener('click',()=>{track('home');menu()});
+$('theme').addEventListener('click',e=>{
+  e.stopPropagation(); // раскрытая карта не закрывается, расклад идёт дальше
+  const night=!document.documentElement.classList.contains('night'),e0=document.documentElement;
+  e0.classList.add('swap');theme(night);$('cards').querySelectorAll('.frame').forEach(f=>getComputedStyle(f).fill);
+  setTimeout(()=>e0.classList.remove('swap'),60);
+  try{localStorage.setItem('cards-theme',night?'night':'day')}catch{}track('theme',{to:night?'night':'day'});
+});
+$('ask').replaceChildren(...QS.map((q,i)=>{const b=document.createElement('button');b.className='b';b.id='q'+i;b.textContent=q;b.addEventListener('click',()=>{track('ask',{q:i+1});start(i)});return b}));
+theme(document.documentElement.classList.contains('night'));
+if(!mem('taro-from')){mem('taro-from','1');track('from',{from:from(),back:Object.keys(st.seen).length?1:0,scr:screen.width+'×'+screen.height,in:ASK>=0?'q'+(ASK+1):document.documentElement.dataset.spread?'spread':'main'}) /* экран нужен статистике, чтобы отсеивать роботов */}
+const GUEST=SPREADS.find(s=>s.u===document.documentElement.dataset.spread);
+if(GUEST)guest(GUEST);else if(ASK>=0)start(ASK);else fit();
+start0();
+}
+</script></body></html>
