@@ -152,7 +152,7 @@ h1.name{font-size:var(--t1);line-height:1}
 #low.pre>:not(#hint){visibility:hidden;animation:none}
 .row{display:flex;justify-content:center;align-items:center;animation:up .6s .9s both}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}
-/* «Ещё расклад» и «Поделиться» равны: стоят рядом, между ними та же тонкая линия. */
+/* «Ещё расклад» и «Отправить другу» равны: стоят рядом, между ними та же тонкая линия. */
 #next{display:flex;justify-content:center;margin-top:var(--s);animation:up .6s .9s both}
 #next .b{width:auto;min-height:48px;padding:0 clamp(12px,4vw,24px);border:0;position:relative}
 #next .b+.b::before{content:"";position:absolute;left:0;top:12px;bottom:12px;border-left:var(--line)}
@@ -234,7 +234,7 @@ main:has(.name) #kind a{pointer-events:none;text-decoration:none!important}
 <div id="low" class="pre">
 <p id="hint" role="status"></p>
 <p id="ans" aria-live="polite"></p>
-<div id="next"><button class="b" id="again">Ещё расклад</button><button class="b" id="send" aria-expanded="false" aria-controls="share">Поделиться</button></div>
+<div id="next"><button class="b" id="again">Ещё расклад</button><button class="b" id="send" aria-expanded="false" aria-controls="share">Отправить другу</button></div>
 <div id="under"><div class="row" id="votes" hidden><button class="v" id="fun" aria-pressed="false">смешно</button><button class="v" id="okay" aria-pressed="false">приемлемо</button><button class="v" id="miss" aria-pressed="false">мимо</button></div>
 <div class="row" id="share"><a class="v" id="tg" target="_blank" rel="noopener">Telegram</a><button class="v" id="copy"></button></div></div>
 <p id="note" role="status"></p>
@@ -507,7 +507,7 @@ function inspect(cs){
   cs.forEach(c=>{c.disabled=false;c.addEventListener('click',()=>{if(!looked){looked=true;track('look')}const on=!c.classList.contains('big');cs.forEach(x=>x.classList.remove('big'));c.classList.toggle('big',on)})});
 }
 
-// Поделиться: уходит ссылка на этот расклад, картинку с картами и ответом мессенджер берёт со страницы сам.
+// Отправить другу: уходит ссылка на этот расклад, картинку с картами и ответом мессенджер берёт со страницы сам.
 function closeShare(){$('under').classList.remove('sharing');$('send')?.setAttribute('aria-expanded',false)}
 function openShare(url){
   $('tg').href='https://t.me/share/url?url='+encodeURIComponent(url);
