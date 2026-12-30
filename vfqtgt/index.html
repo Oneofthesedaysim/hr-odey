@@ -356,15 +356,17 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const seen=s=>st.seen[s.id]||0,ofQ=q=>SPREADS.filter(s=>s.q===q&&!s.old),least=q=>Math.min(...ofQ(q).map(seen));
 
 // Порядок показа. Сначала то, что человек видел реже всего: повтор возможен, только когда показаны все.
-// Из этого без карт прошлого расклада, если такие есть, и первыми самые смешные (top, сперва 2), потом остальные. Среди равных берём тот, где меньше карт
+// Из этого без карт прошлого расклада, если такие есть, и первыми все смешные (top), потом остальные. Среди равных берём тот, где меньше карт
 // из четырёх последних раскладов. Ответы, которые начинаются со слова-связки (w), и известные фразы не к месту (p) подряд не идут; один расклад (z) всегда последний. При ничьей решает случай,
-// но чаще выпадают расклады с ходовыми картами: иначе они скопятся в конце и пойдут подряд.
+// но (кроме самого первого расклада) чаще выпадают расклады с ходовыми картами: иначе они скопятся в конце и пойдут подряд.
 function deal(q){
   const min=least(q);let a=ofQ(q).filter(s=>seen(s)===min);const only=f=>{if(a.some(f))a=a.filter(f)};
-  only(s=>!s.z);only(s=>!s.cards.some(c=>st.recent[0]?.includes(c)));only(s=>s.top===2);only(s=>s.top);only(s=>!(s.w&&st.word));only(s=>!(s.p&&st.phrase));
+  only(s=>!s.z);only(s=>!s.cards.some(c=>st.recent[0]?.includes(c)));only(s=>s.top);only(s=>!(s.w&&st.word));only(s=>!(s.p&&st.phrase));
   const near=s=>st.recent.reduce((n,cards,i)=>n+s.cards.filter(c=>cards.includes(c)).length*(i?1:10),0);
   const often=s=>Math.max(...s.cards.map(c=>a.filter(x=>x.cards.includes(c)).length));
-  const m=Math.min(...a.map(near));a=a.filter(s=>near(s)===m).map(s=>[Math.random()**(1/often(s)),s]).sort((x,y)=>y[0]-x[0]);
+  // У смешных обоим (top 2) вес вдвое больше. Самый первый расклад человека берём без учёта ходовых карт: чтобы у людей из одного чата ответы расходились.
+  const weight=s=>(s.top===2?2:1)*(st.recent.length?often(s):1);
+  const m=Math.min(...a.map(near));a=a.filter(s=>near(s)===m).map(s=>[Math.random()**(1/weight(s)),s]).sort((x,y)=>y[0]-x[0]);
   const s=a[0][1];st.recent=[s.cards,...st.recent].slice(0,4);st.word=!!s.w;st.phrase=!!s.p;return s;
 }
 
