@@ -356,6 +356,21 @@ const LOGIC='64 расклада, лучшие первыми',KEY='cards-answer
 let st={wait:[],seen:{},recent:[]}; // seen: сколько раз человек видел расклад с этим id
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={wait:s.wait||[],seen:s.seen||Object.fromEntries((s.shown||[]).map(id=>[id,1])),recent:s.recent||[],word:s.word,phrase:s.phrase}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+// Вернулся ли человек: помним в его браузере, когда пришёл впервые, в какие дни заходил, сколько раскладов открыл и откуда пришёл в самый первый раз.
+// Номера и имени нет. Всё едет одним полем v (каждое поле тратит лимит тарифа): «new|f|l|d|n|src»: дней с первого захода, дней с прошлого дня
+// захода (- если его не было), который это день, который расклад за всё время, первый источник. old: играл до этой записи (источник ?, дни с неё).
+// Дни по московской дате. x: память браузера недоступна.
+const DAYS='taro-days',had=Object.values(st.seen).reduce((a,n)=>a+n,0); // had читается до того, как этот заход что-то откроет
+function visit(add){
+  try{
+    const today=Math.floor((Date.now()+108e5)/864e5);let v=JSON.parse(localStorage.getItem(DAYS));
+    if(!v||!(v.a>0))v={a:today,b:today,p:0,d:1,n:had,o:had?1:0,s:had?'?':from()};
+    if(today>v.b){v.p=v.b;v.b=today;v.d++}
+    v.n+=add;localStorage.setItem(DAYS,JSON.stringify(v));
+    return [v.o?'old':'new',v.b-v.a,v.p?v.b-v.p:'-',v.d,v.n,v.s].join('|');
+  }catch{return 'x'}
+}
+if(!ME)visit(0);
 const seen=s=>st.seen[s.id]||0,ofQ=q=>SPREADS.filter(s=>s.q===q&&!s.old),least=q=>Math.min(...ofQ(q).map(seen));
 
 // Порядок показа. Сначала то, что человек видел реже всего: повтор возможен, только когда показаны все.
@@ -494,7 +509,7 @@ async function start(q){
   game={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),question:QS[q],cards:s.cards,answer:s.a,spread:s.id,logic:LOGIC,q,u:s.u};
   $('ans').textContent=s.a;$('low').classList.remove('pre');
   for(const b of VOTES)b.setAttribute('aria-pressed','false');
-  opened=-1;track('done',{s:s.u,n:++played});
+  opened=-1;track('done',{s:s.u,n:++played,v:visit(1)});
   if(least(q)>before)track('all',{q:q+1});
   if(least(q)>before)game.last=$('note').textContent='Карты сказали всё. Дальше пойдут повторы.';
   inspect(cs);
@@ -578,7 +593,7 @@ $('theme').addEventListener('click',e=>{
 });
 $('ask').replaceChildren(...QS.map((q,i)=>{const b=document.createElement('button');b.className='b';b.id='q'+i;b.textContent=q;b.addEventListener('click',()=>{track('ask',{q:i+1});step(i,location.href);start(i)});return b}));
 theme(document.documentElement.classList.contains('night'));
-if(!mem('taro-from')){mem('taro-from','1');track('from',{from:from(),back:Object.keys(st.seen).length?1:0,scr:screen.width+'×'+screen.height,in:ASK>=0?'q'+(ASK+1):document.documentElement.dataset.spread?'spread':'main'}) /* экран нужен статистике, чтобы отсеивать роботов */}
+if(!mem('taro-from')){mem('taro-from','1');track('from',{from:from(),back:Object.keys(st.seen).length?1:0,v:visit(0),scr:screen.width+'×'+screen.height,in:ASK>=0?'q'+(ASK+1):document.documentElement.dataset.spread?'spread':'main'}) /* экран нужен статистике, чтобы отсеивать роботов */}
 const GUEST=SPREADS.find(s=>s.u===document.documentElement.dataset.spread);
 if(!GUEST)step(ASK,location.href,true);
 if(GUEST)guest(GUEST);else if(ASK>=0)start(ASK);else fit();
